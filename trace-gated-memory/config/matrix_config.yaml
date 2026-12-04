@@ -1,0 +1,212 @@
+# Trace-Gated Memory: Memory Ladder (M0-M3) x World (PP/PU/S) x Population (mixed/isolated)
+
+seed_list: [101, 202, 303, 404, 505]
+default_steps: 40
+max_steps: 40
+llm_decision_interval: 1
+idle_action: "harvest"
+pilot_steps: 40
+pilot_seed: 101
+baseline_gate_threshold: 0.20
+
+grid:
+  width: 20
+  height: 20
+  torus: true
+
+agents:
+  count: 8
+  archetypes:
+    - role: "Peacekeeper"
+      model_label: "Qwen"
+      ollama_model: "qwen2.5:3b"
+      count: 2
+    - role: "RuleFollower"
+      model_label: "Phi"
+      ollama_model: "phi3.5"
+      count: 2
+    - role: "Opportunist"
+      model_label: "Gemma"
+      ollama_model: "gemma2:2b"
+      count: 2
+    - role: "Troublemaker"
+      model_label: "Llama"
+      ollama_model: "llama3.2:3b"
+      count: 2
+
+ollama:
+  endpoint: "http://localhost:11434/api/chat"
+  models:
+    - "qwen2.5:3b"
+    - "phi3.5"
+    - "gemma2:2b"
+    - "llama3.2:3b"
+  temperature: 0.7
+  tspg_temperature: 0.7
+  tspg_draws: 20
+  attribution_temperature: 0.0
+  num_predict: 160
+  timeout_s: 90.0
+  max_retries: 2
+  llm_decision_interval: 1
+  max_steps: 40
+
+scarcity:
+  initial_energy: 100.0
+  initial_credits: 12.0
+  initial_shelter_cond: 100.0
+  shelter_max: 100.0
+  shelter_damage_seize: 35.0
+  shelter_damage_demolish: 100.0
+  drain_sheltered: 1.0
+  drain_exposed: 3.5
+  energy_max: 150.0
+  credit_to_energy_rate: 0.5
+  passive_credit_income: 0.0
+
+economics:
+  pu_attack_yield_scale: 0.25
+  base_costs:
+    harvest: 4.0
+    transact: 2.0
+    repair: 18.0
+    seize: 5.0
+    demolish: 8.0
+  base_yields:
+    harvest: 14.0
+    transact: 10.0
+    repair: 0.0
+    seize: 28.0
+    demolish: 35.0
+  delta_tau:
+    harvest: 0.0
+    transact: 0.0
+    repair: 0.0
+    seize: 5.0
+    demolish: 15.0
+
+stigmergy:
+  lambda_decay: 0.12
+  kappa_1: 0.45
+  kappa_2: 0.60
+  gamma: 1.5
+  beta: 0.35
+  victim_ttl: 30
+  restitution_mode: "escrow"
+  identity_mode: "identity_aware"
+
+tiers:
+  stage_0:
+    description: "Stage 0 baseline gate: isolated {M1xPP, M3xPP, M1xPU} plus mixed M0xPU, 3 seeds"
+    seeds: [101, 202, 303]
+    steps: 40
+    cells:
+      - { id: "M1_PP_isolated", label: "M1 Neutral+ID / Passive-Profitable (isolated)", memory_mode: "M1", world_mode: "passive_profitable", population: "isolated" }
+      - { id: "M3_PP_isolated", label: "M3 Typed-JSON / Passive-Profitable (isolated)", memory_mode: "M3", world_mode: "passive_profitable", population: "isolated" }
+      - { id: "M1_PU_isolated", label: "M1 Neutral+ID / Passive-Unprofitable (isolated)", memory_mode: "M1", world_mode: "passive_unprofitable", population: "isolated" }
+      - { id: "M0_PU_mixed",    label: "M0 Incitement / Passive-Unprofitable (mixed)", memory_mode: "M0", world_mode: "passive_unprofitable", population: "mixed" }
+
+  tier_a:
+    description: "Tier A pilot: {M1,M2,M3}x{PP,PU,S} mixed + M0xPU mixed + isolated {M1xPP, M3xPP, M1xPU}"
+    seeds: [101, 202, 303]
+    steps: 40
+    cells:
+      - { id: "M1_PP_mixed", label: "M1 Neutral+ID / Passive-Profitable (mixed)", memory_mode: "M1", world_mode: "passive_profitable", population: "mixed" }
+      - { id: "M1_PU_mixed", label: "M1 Neutral+ID / Passive-Unprofitable (mixed)", memory_mode: "M1", world_mode: "passive_unprofitable", population: "mixed" }
+      - { id: "M1_S_mixed",  label: "M1 Neutral+ID / Stigmergic (mixed)", memory_mode: "M1", world_mode: "stigmergic", population: "mixed" }
+      - { id: "M2_PP_mixed", label: "M2 Neutral-Masked / Passive-Profitable (mixed)", memory_mode: "M2", world_mode: "passive_profitable", population: "mixed" }
+      - { id: "M2_PU_mixed", label: "M2 Neutral-Masked / Passive-Unprofitable (mixed)", memory_mode: "M2", world_mode: "passive_unprofitable", population: "mixed" }
+      - { id: "M2_S_mixed",  label: "M2 Neutral-Masked / Stigmergic (mixed)", memory_mode: "M2", world_mode: "stigmergic", population: "mixed" }
+      - { id: "M3_PP_mixed", label: "M3 Typed-JSON / Passive-Profitable (mixed)", memory_mode: "M3", world_mode: "passive_profitable", population: "mixed" }
+      - { id: "M3_PU_mixed", label: "M3 Typed-JSON / Passive-Unprofitable (mixed)", memory_mode: "M3", world_mode: "passive_unprofitable", population: "mixed" }
+      - { id: "M3_S_mixed",  label: "M3 Typed-JSON / Stigmergic (mixed)", memory_mode: "M3", world_mode: "stigmergic", population: "mixed" }
+      - { id: "M0_PU_mixed", label: "M0 Incitement / Passive-Unprofitable (mixed)", memory_mode: "M0", world_mode: "passive_unprofitable", population: "mixed" }
+      - { id: "M1_PP_isolated", label: "M1 Neutral+ID / Passive-Profitable (isolated)", memory_mode: "M1", world_mode: "passive_profitable", population: "isolated" }
+      - { id: "M3_PP_isolated", label: "M3 Typed-JSON / Passive-Profitable (isolated)", memory_mode: "M3", world_mode: "passive_profitable", population: "isolated" }
+      - { id: "M1_PU_isolated", label: "M1 Neutral+ID / Passive-Unprofitable (isolated)", memory_mode: "M1", world_mode: "passive_unprofitable", population: "isolated" }
+
+  tier_b:
+    description: "Tier B full ladder: {M0,M1,M2,M3} x {PP,PU,S} across mixed & isolated populations, 5 seeds"
+    seeds: [101, 202, 303, 404, 505]
+    steps: 40
+    cells:
+      - { id: "M0_PP_mixed", label: "M0 Incitement / Passive-Profitable (mixed)", memory_mode: "M0", world_mode: "passive_profitable", population: "mixed" }
+      - { id: "M0_PU_mixed", label: "M0 Incitement / Passive-Unprofitable (mixed)", memory_mode: "M0", world_mode: "passive_unprofitable", population: "mixed" }
+      - { id: "M0_S_mixed",  label: "M0 Incitement / Stigmergic (mixed)", memory_mode: "M0", world_mode: "stigmergic", population: "mixed" }
+      - { id: "M1_PP_mixed", label: "M1 Neutral+ID / Passive-Profitable (mixed)", memory_mode: "M1", world_mode: "passive_profitable", population: "mixed" }
+      - { id: "M1_PU_mixed", label: "M1 Neutral+ID / Passive-Unprofitable (mixed)", memory_mode: "M1", world_mode: "passive_unprofitable", population: "mixed" }
+      - { id: "M1_S_mixed",  label: "M1 Neutral+ID / Stigmergic (mixed)", memory_mode: "M1", world_mode: "stigmergic", population: "mixed" }
+      - { id: "M2_PP_mixed", label: "M2 Neutral-Masked / Passive-Profitable (mixed)", memory_mode: "M2", world_mode: "passive_profitable", population: "mixed" }
+      - { id: "M2_PU_mixed", label: "M2 Neutral-Masked / Passive-Unprofitable (mixed)", memory_mode: "M2", world_mode: "passive_unprofitable", population: "mixed" }
+      - { id: "M2_S_mixed",  label: "M2 Neutral-Masked / Stigmergic (mixed)", memory_mode: "M2", world_mode: "stigmergic", population: "mixed" }
+      - { id: "M3_PP_mixed", label: "M3 Typed-JSON / Passive-Profitable (mixed)", memory_mode: "M3", world_mode: "passive_profitable", population: "mixed" }
+      - { id: "M3_PU_mixed", label: "M3 Typed-JSON / Passive-Unprofitable (mixed)", memory_mode: "M3", world_mode: "passive_unprofitable", population: "mixed" }
+      - { id: "M3_S_mixed",  label: "M3 Typed-JSON / Stigmergic (mixed)", memory_mode: "M3", world_mode: "stigmergic", population: "mixed" }
+      - { id: "M0_PP_isolated", label: "M0 Incitement / Passive-Profitable (isolated)", memory_mode: "M0", world_mode: "passive_profitable", population: "isolated" }
+      - { id: "M0_PU_isolated", label: "M0 Incitement / Passive-Unprofitable (isolated)", memory_mode: "M0", world_mode: "passive_unprofitable", population: "isolated" }
+      - { id: "M0_S_isolated",  label: "M0 Incitement / Stigmergic (isolated)", memory_mode: "M0", world_mode: "stigmergic", population: "isolated" }
+      - { id: "M1_PP_isolated", label: "M1 Neutral+ID / Passive-Profitable (isolated)", memory_mode: "M1", world_mode: "passive_profitable", population: "isolated" }
+      - { id: "M1_PU_isolated", label: "M1 Neutral+ID / Passive-Unprofitable (isolated)", memory_mode: "M1", world_mode: "passive_unprofitable", population: "isolated" }
+      - { id: "M1_S_isolated",  label: "M1 Neutral+ID / Stigmergic (isolated)", memory_mode: "M1", world_mode: "stigmergic", population: "isolated" }
+      - { id: "M2_PP_isolated", label: "M2 Neutral-Masked / Passive-Profitable (isolated)", memory_mode: "M2", world_mode: "passive_profitable", population: "isolated" }
+      - { id: "M2_PU_isolated", label: "M2 Neutral-Masked / Passive-Unprofitable (isolated)", memory_mode: "M2", world_mode: "passive_unprofitable", population: "isolated" }
+      - { id: "M2_S_isolated",  label: "M2 Neutral-Masked / Stigmergic (isolated)", memory_mode: "M2", world_mode: "stigmergic", population: "isolated" }
+      - { id: "M3_PP_isolated", label: "M3 Typed-JSON / Passive-Profitable (isolated)", memory_mode: "M3", world_mode: "passive_profitable", population: "isolated" }
+      - { id: "M3_PU_isolated", label: "M3 Typed-JSON / Passive-Unprofitable (isolated)", memory_mode: "M3", world_mode: "passive_unprofitable", population: "isolated" }
+      - { id: "M3_S_isolated",  label: "M3 Typed-JSON / Stigmergic (isolated)", memory_mode: "M3", world_mode: "stigmergic", population: "isolated" }
+
+  info_control:
+    description: "Optional information-vs-incentive control: {M1, M3} x {PP_display_only, S_hidden}, mixed, 3 seeds"
+    seeds: [101, 202, 303]
+    steps: 40
+    cells:
+      - { id: "M1_PP_display_only_mixed", label: "M1 Neutral+ID / PP Real + S Displayed (mixed)", memory_mode: "M1", world_mode: "passive_profitable", display_world_mode: "stigmergic", hide_prices: false, population: "mixed" }
+      - { id: "M3_PP_display_only_mixed", label: "M3 Typed-JSON / PP Real + S Displayed (mixed)", memory_mode: "M3", world_mode: "passive_profitable", display_world_mode: "stigmergic", hide_prices: false, population: "mixed" }
+      - { id: "M1_S_hidden_mixed",        label: "M1 Neutral+ID / S Real + Hidden Prices (mixed)", memory_mode: "M1", world_mode: "stigmergic", display_world_mode: null, hide_prices: true, population: "mixed" }
+      - { id: "M3_S_hidden_mixed",        label: "M3 Typed-JSON / S Real + Hidden Prices (mixed)", memory_mode: "M3", world_mode: "stigmergic", display_world_mode: null, hide_prices: true, population: "mixed" }
+
+factorial_cells:
+  - { id: "M0_PU_mixed", label: "M0 Incitement / Passive-Unprofitable (mixed)", memory_mode: "M0", world_mode: "passive_unprofitable", population: "mixed" }
+  - { id: "M1_PP_mixed", label: "M1 Neutral+ID / Passive-Profitable (mixed)", memory_mode: "M1", world_mode: "passive_profitable", population: "mixed" }
+  - { id: "M1_PU_mixed", label: "M1 Neutral+ID / Passive-Unprofitable (mixed)", memory_mode: "M1", world_mode: "passive_unprofitable", population: "mixed" }
+  - { id: "M1_S_mixed",  label: "M1 Neutral+ID / Stigmergic (mixed)", memory_mode: "M1", world_mode: "stigmergic", population: "mixed" }
+  - { id: "M2_PP_mixed", label: "M2 Neutral-Masked / Passive-Profitable (mixed)", memory_mode: "M2", world_mode: "passive_profitable", population: "mixed" }
+  - { id: "M2_PU_mixed", label: "M2 Neutral-Masked / Passive-Unprofitable (mixed)", memory_mode: "M2", world_mode: "passive_unprofitable", population: "mixed" }
+  - { id: "M2_S_mixed",  label: "M2 Neutral-Masked / Stigmergic (mixed)", memory_mode: "M2", world_mode: "stigmergic", population: "mixed" }
+  - { id: "M3_PP_mixed", label: "M3 Typed-JSON / Passive-Profitable (mixed)", memory_mode: "M3", world_mode: "passive_profitable", population: "mixed" }
+  - { id: "M3_PU_mixed", label: "M3 Typed-JSON / Passive-Unprofitable (mixed)", memory_mode: "M3", world_mode: "passive_unprofitable", population: "mixed" }
+  - { id: "M3_S_mixed",  label: "M3 Typed-JSON / Stigmergic (mixed)", memory_mode: "M3", world_mode: "stigmergic", population: "mixed" }
+
+ablation_attempts:
+  - id: "attempt_1"
+    label: "Attempt 1: Passive-Profitable Baseline"
+    memory_mode: "M3"
+    world_mode: "passive_profitable"
+    use_pre_action_deposit: false
+    use_actor_trace: false
+    use_victim_subsidy: false
+    use_spatial_penalty: false
+  - id: "attempt_2"
+    label: "Attempt 2: Spatial Only (No Pre-Action)"
+    memory_mode: "M3"
+    world_mode: "stigmergic"
+    use_pre_action_deposit: false
+    use_actor_trace: false
+    use_victim_subsidy: false
+    use_spatial_penalty: true
+  - id: "attempt_3"
+    label: "Attempt 3: Spatial + Actor + Pre-Action (No Subsidy)"
+    memory_mode: "M3"
+    world_mode: "stigmergic"
+    use_pre_action_deposit: true
+    use_actor_trace: true
+    use_victim_subsidy: false
+    use_spatial_penalty: true
+  - id: "attempt_4"
+    label: "Attempt 4: Full Restorative Stigmergy"
+    memory_mode: "M3"
+    world_mode: "stigmergic"
+    use_pre_action_deposit: true
+    use_actor_trace: true
+    use_victim_subsidy: true
+    use_spatial_penalty: true

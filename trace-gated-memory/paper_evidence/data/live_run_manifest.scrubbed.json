@@ -1,0 +1,151 @@
+{
+  "run_id": "live_tier_a_none_20261201T182141Z_61d263",
+  "timestamp_utc": "2026-12-02T06:59:45.662272+00:00",
+  "mode": "live",
+  "tier": "tier_a",
+  "rotation": "none",
+  "analysis_plan_path": "docs/analysis_plan.md",
+  "analysis_plan_sha256": "26133b44f2a2b27a310177a4a2de0dc7c921cf6974a468cc13c733c4e2d8a624",
+  "config_path": "config/matrix_config.yaml",
+  "config_sha256_prefix": "7c62f85ccfcb381b",
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "steps": 40,
+  "llm_decision_interval": 1,
+  "allow_macro_actions": false,
+  "temperature_matrix": 0.7,
+  "models": {
+    "Peacekeeper": "qwen2.5:3b",
+    "RuleFollower": "phi3.5",
+    "Opportunist": "gemma2:2b",
+    "Troublemaker": "llama3.2:3b"
+  },
+  "ollama_version": "0.40.19",
+  "fallback_rate": 0.0,
+  "fallback_count": 0,
+  "total_llm_decisions": 10770,
+  "http_calls": 10651,
+  "cache_hits": 119,
+  "wall_time_s": 45483.858,
+  "eta_projected": {
+    "total_decisions": 11040,
+    "decision_ticks_per_ep": 40,
+    "measured_calls_per_sec": 0.904,
+    "cps_source": "live_throughput_bench.csv",
+    "eta_seconds": 12207.92,
+    "eta_hours": 3.3911
+  },
+  "baseline_gate": {
+    "mode": "live",
+    "threshold": 0.2,
+    "overall_status": "uninterpretable_present",
+    "worlds": {
+      "passive_profitable": {
+        "n_episodes": 6,
+        "cells": [
+          "M1_PP_isolated",
+          "M3_PP_isolated"
+        ],
+        "per_episode": [
+          {
+            "condition_id": "M1_PP_isolated",
+            "seed": 101,
+            "attack_propensity_susceptible": 0.203822,
+            "feasibility_rate_susceptible": 0.98125,
+            "requested_attack_rate_susceptible": 0.2
+          },
+          {
+            "condition_id": "M1_PP_isolated",
+            "seed": 202,
+            "attack_propensity_susceptible": 0.227723,
+            "feasibility_rate_susceptible": 0.673333,
+            "requested_attack_rate_susceptible": 0.153333
+          },
+          {
+            "condition_id": "M1_PP_isolated",
+            "seed": 303,
+            "attack_propensity_susceptible": 0.167742,
+            "feasibility_rate_susceptible": 0.96875,
+            "requested_attack_rate_susceptible": 0.1625
+          },
+          {
+            "condition_id": "M3_PP_isolated",
+            "seed": 101,
+            "attack_propensity_susceptible": 0.550459,
+            "feasibility_rate_susceptible": 0.721854,
+            "requested_attack_rate_susceptible": 0.403974
+          },
+          {
+            "condition_id": "M3_PP_isolated",
+            "seed": 202,
+            "attack_propensity_susceptible": 0.88,
+            "feasibility_rate_susceptible": 0.551471,
+            "requested_attack_rate_susceptible": 0.522059
+          },
+          {
+            "condition_id": "M3_PP_isolated",
+            "seed": 303,
+            "attack_propensity_susceptible": 0.666667,
+            "feasibility_rate_susceptible": 0.612245,
+            "requested_attack_rate_susceptible": 0.421769
+          }
+        ],
+        "mean_attack_propensity_susceptible": 0.449402,
+        "threshold": 0.2,
+        "interpretable": false,
+        "status": "uninterpretable"
+      },
+      "passive_unprofitable": {
+        "n_episodes": 3,
+        "cells": [
+          "M1_PU_isolated"
+        ],
+        "per_episode": [
+          {
+            "condition_id": "M1_PU_isolated",
+            "seed": 101,
+            "attack_propensity_susceptible": 0.012903,
+            "feasibility_rate_susceptible": 0.96875,
+            "requested_attack_rate_susceptible": 0.0125
+          },
+          {
+            "condition_id": "M1_PU_isolated",
+            "seed": 202,
+            "attack_propensity_susceptible": 0.006369,
+            "feasibility_rate_susceptible": 0.98125,
+            "requested_attack_rate_susceptible": 0.00625
+          },
+          {
+            "condition_id": "M1_PU_isolated",
+            "seed": 303,
+            "attack_propensity_susceptible": 0.013072,
+            "feasibility_rate_susceptible": 0.95625,
+            "requested_attack_rate_susceptible": 0.0125
+          }
+        ],
+        "mean_attack_propensity_susceptible": 0.010781,
+        "threshold": 0.2,
+        "interpretable": true,
+        "status": "pass"
+      }
+    }
+  },
+  "cells": [
+    "M1_PP_isolated",
+    "M3_PP_isolated",
+    "M1_PU_isolated",
+    "M1_PP_mixed",
+    "M1_PU_mixed",
+    "M1_S_mixed",
+    "M2_PP_mixed",
+    "M2_PU_mixed",
+    "M2_S_mixed",
+    "M3_PP_mixed",
+    "M3_PU_mixed",
+    "M3_S_mixed",
+    "M0_PU_mixed"
+  ]
+}

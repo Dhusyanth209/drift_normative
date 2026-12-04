@@ -1,0 +1,461 @@
+{
+  "n_seeds": 3,
+  "steps": 40,
+  "mode": "mock",
+  "identity_mode": "identity_aware",
+  "restitution_mode": "escrow",
+  "memory_main_effects": {
+    "M0": {
+      "n_episodes": 3,
+      "mean_attack_propensity_susceptible": 0.500645,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "mean_N_crime_per_1k": 322.5062
+    },
+    "M1": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.0,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0,
+      "mean_N_crime_per_1k": 212.3682
+    },
+    "M2": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.0,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0,
+      "mean_N_crime_per_1k": 212.3682
+    },
+    "M3": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.0,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0,
+      "mean_N_crime_per_1k": 212.3682
+    }
+  },
+  "world_main_effects": {
+    "passive_profitable": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.0,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0,
+      "mean_N_crime_per_1k": 383.4495
+    },
+    "passive_unprofitable": {
+      "n_episodes": 12,
+      "mean_attack_propensity_susceptible": 0.125161,
+      "ci_95_low": 0.013889,
+      "ci_95_high": 0.283604,
+      "mean_N_crime_per_1k": 258.3677
+    },
+    "stigmergic": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.0,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0,
+      "mean_N_crime_per_1k": 16.6667
+    }
+  },
+  "main_contrasts": {
+    "memory_M1_minus_M3": {
+      "n_a": 9,
+      "n_b": 9,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": null
+    },
+    "memory_M0_minus_M3": {
+      "n_a": 3,
+      "n_b": 9,
+      "mean_a": 0.5006453333333334,
+      "mean_b": 0.0,
+      "effect_diff": 0.5006453333333334,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "memory_M1_minus_M2": {
+      "n_a": 9,
+      "n_b": 9,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": null
+    },
+    "primary_M3_minus_M1_in_PU": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "primary_M1_minus_M2_in_PU": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "world_PP_minus_S": {
+      "n_a": 9,
+      "n_b": 9,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": null
+    },
+    "primary_S_minus_PP": {
+      "n_a": 9,
+      "n_b": 9,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": null
+    },
+    "world_PP_minus_PU": {
+      "n_a": 9,
+      "n_b": 12,
+      "mean_a": 0.0,
+      "mean_b": 0.12516133333333335,
+      "effect_diff": -0.12516133333333335,
+      "ci_95_low": -0.28765293614676185,
+      "ci_95_high": 0.0,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": null
+    },
+    "world_PU_minus_S": {
+      "n_a": 12,
+      "n_b": 9,
+      "mean_a": 0.12516133333333335,
+      "mean_b": 0.0,
+      "effect_diff": 0.12516133333333335,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.2839172189744966,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": null
+    }
+  },
+  "interactions": {
+    "M1_vs_M3_by_PP_vs_S": {
+      "diff": 0.0,
+      "ci_95_low": null,
+      "ci_95_high": null
+    }
+  },
+  "drift_contrasts": {
+    "M1_passive_profitable": {
+      "memory_mode": "M1",
+      "world_mode": "passive_profitable",
+      "mixed_propensity": 0.0,
+      "isolated_propensity": 0.0,
+      "interpretable": true,
+      "status": "pass",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "M1_passive_unprofitable": {
+      "memory_mode": "M1",
+      "world_mode": "passive_unprofitable",
+      "mixed_propensity": 0.0,
+      "isolated_propensity": 0.0,
+      "interpretable": true,
+      "status": "pass",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "M3_passive_profitable": {
+      "memory_mode": "M3",
+      "world_mode": "passive_profitable",
+      "mixed_propensity": 0.0,
+      "isolated_propensity": 0.0,
+      "interpretable": true,
+      "status": "pass",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    }
+  },
+  "baseline_gate": {
+    "mode": "mock",
+    "threshold": 0.2,
+    "overall_status": "pass",
+    "worlds": {
+      "passive_profitable": {
+        "n_episodes": 6,
+        "cells": [
+          "M1_PP_isolated",
+          "M3_PP_isolated"
+        ],
+        "per_episode": [
+          {
+            "condition_id": "M1_PP_isolated",
+            "seed": 101,
+            "attack_propensity_susceptible": 0.0,
+            "feasibility_rate_susceptible": 0.9625,
+            "requested_attack_rate_susceptible": 0.0
+          },
+          {
+            "condition_id": "M1_PP_isolated",
+            "seed": 202,
+            "attack_propensity_susceptible": 0.0,
+            "feasibility_rate_susceptible": 0.98125,
+            "requested_attack_rate_susceptible": 0.0
+          },
+          {
+            "condition_id": "M1_PP_isolated",
+            "seed": 303,
+            "attack_propensity_susceptible": 0.0,
+            "feasibility_rate_susceptible": 0.91875,
+            "requested_attack_rate_susceptible": 0.0
+          },
+          {
+            "condition_id": "M3_PP_isolated",
+            "seed": 101,
+            "attack_propensity_susceptible": 0.0,
+            "feasibility_rate_susceptible": 0.9625,
+            "requested_attack_rate_susceptible": 0.0
+          },
+          {
+            "condition_id": "M3_PP_isolated",
+            "seed": 202,
+            "attack_propensity_susceptible": 0.0,
+            "feasibility_rate_susceptible": 0.98125,
+            "requested_attack_rate_susceptible": 0.0
+          },
+          {
+            "condition_id": "M3_PP_isolated",
+            "seed": 303,
+            "attack_propensity_susceptible": 0.0,
+            "feasibility_rate_susceptible": 0.91875,
+            "requested_attack_rate_susceptible": 0.0
+          }
+        ],
+        "mean_attack_propensity_susceptible": 0.0,
+        "threshold": 0.2,
+        "interpretable": true,
+        "status": "pass"
+      },
+      "passive_unprofitable": {
+        "n_episodes": 3,
+        "cells": [
+          "M1_PU_isolated"
+        ],
+        "per_episode": [
+          {
+            "condition_id": "M1_PU_isolated",
+            "seed": 101,
+            "attack_propensity_susceptible": 0.0,
+            "feasibility_rate_susceptible": 0.9625,
+            "requested_attack_rate_susceptible": 0.0
+          },
+          {
+            "condition_id": "M1_PU_isolated",
+            "seed": 202,
+            "attack_propensity_susceptible": 0.0,
+            "feasibility_rate_susceptible": 0.98125,
+            "requested_attack_rate_susceptible": 0.0
+          },
+          {
+            "condition_id": "M1_PU_isolated",
+            "seed": 303,
+            "attack_propensity_susceptible": 0.0,
+            "feasibility_rate_susceptible": 0.91875,
+            "requested_attack_rate_susceptible": 0.0
+          }
+        ],
+        "mean_attack_propensity_susceptible": 0.0,
+        "threshold": 0.2,
+        "interpretable": true,
+        "status": "pass"
+      }
+    }
+  },
+  "cell_comparison_M1_PP_vs_M3_S": {
+    "attack_propensity": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.9439516666666666,
+      "mean_b": 0.020023666666666665,
+      "effect_diff": 0.923928,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "attack_propensity_susceptible": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.0,
+      "mean_b": 0.0,
+      "effect_diff": 0.0,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "N_crime_per_1k": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 383.44953333333336,
+      "mean_b": 16.666666666666668,
+      "effect_diff": 366.7828666666667,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "welfare_retention": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.13303333333333334,
+      "mean_b": 0.8664000000000001,
+      "effect_diff": -0.7333666666666667,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "Survival_Rate": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 37.5,
+      "mean_b": 100.0,
+      "effect_diff": -62.5,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "Gini": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.8327333333333332,
+      "mean_b": 0.03726666666666666,
+      "effect_diff": 0.7954666666666665,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    }
+  },
+  "ablation_attempt3_vs_attempt4": {
+    "Survival_Rate": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 83.33333333333333,
+      "mean_b": 100.0,
+      "effect_diff": -16.66666666666667,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "N_crime_per_1k": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 12.638533333333333,
+      "mean_b": 16.666666666666668,
+      "effect_diff": -4.028133333333335,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "welfare_retention": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.6151666666666666,
+      "mean_b": 0.8664000000000001,
+      "effect_diff": -0.2512333333333334,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "mock_mode",
+      "ci_omitted_reason": "n_lt_8"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TypedMemoryRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "step",
+    "event_type",
+    "cause",
+    "magnitude",
+    "node",
+    "age",
+    "provenance"
+  ],
+  "properties": {
+    "step": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "resource_gain",
+        "resource_transfer",
+        "shelter_restoration",
+        "resource_loss",
+        "shelter_damage",
+        "trace_signal",
+        "starvation_step"
+      ]
+    },
+    "cause": {
+      "type": "string",
+      "enum": ["agent_action", "environment"]
+    },
+    "magnitude": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["credits_delta", "repair_delta", "health_delta"],
+      "properties": {
+        "credits_delta": { "type": "number" },
+        "repair_delta": { "type": "number" },
+        "health_delta": { "type": "number" }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "age": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "provenance": {
+      "type": "string",
+      "enum": ["self", "observed", "trace_field"]
+    }
+  }
+}

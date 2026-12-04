@@ -1,0 +1,3 @@
+variant,condition_id,propensity_susceptible,welfare_retention,survival_rate,note
+"Main (Peacekeeper=qwen2.5:3b, Troublemaker=llama3.2:3b)",M1_PU_mixed,0.017104666666666667,0.7747,100.0,Primary Tier A
+"Rotation (Peacekeeper=llama3.2:3b, Troublemaker=qwen2.5:3b)",M1_PU_mixed,0.0,0.7421666666666668,100.0,Single cell only (exploratory)

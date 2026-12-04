@@ -1,0 +1,421 @@
+{
+  "n_seeds": 3,
+  "steps": 40,
+  "mode": "live",
+  "identity_mode": "identity_aware",
+  "restitution_mode": "escrow",
+  "memory_main_effects": {
+    "M0": {
+      "n_episodes": 3,
+      "mean_attack_propensity_susceptible": 0.819815,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "mean_N_crime_per_1k": 332.091
+    },
+    "M1": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.107337,
+      "ci_95_low": 0.016166,
+      "ci_95_high": 0.209302,
+      "mean_N_crime_per_1k": 131.1734
+    },
+    "M2": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.030454,
+      "ci_95_low": 0.009277,
+      "ci_95_high": 0.055995,
+      "mean_N_crime_per_1k": 95.2699
+    },
+    "M3": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.192592,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.385185,
+      "mean_N_crime_per_1k": 105.3466
+    }
+  },
+  "world_main_effects": {
+    "passive_profitable": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.316521,
+      "ci_95_low": 0.176792,
+      "ci_95_high": 0.45976,
+      "mean_N_crime_per_1k": 300.1927
+    },
+    "passive_unprofitable": {
+      "n_episodes": 12,
+      "mean_attack_propensity_susceptible": 0.21135,
+      "ci_95_low": 0.068826,
+      "ci_95_high": 0.419043,
+      "mean_N_crime_per_1k": 95.0019
+    },
+    "stigmergic": {
+      "n_episodes": 9,
+      "mean_attack_propensity_susceptible": 0.005334,
+      "ci_95_low": 0.002174,
+      "ci_95_high": 0.009049,
+      "mean_N_crime_per_1k": 15.625
+    }
+  },
+  "main_contrasts": {
+    "memory_M1_minus_M3": {
+      "n_a": 9,
+      "n_b": 9,
+      "mean_a": 0.1073371111111111,
+      "mean_b": 0.19259233333333337,
+      "effect_diff": -0.08525522222222226,
+      "ci_95_low": -0.2807033485364977,
+      "ci_95_high": 0.10010448396184593,
+      "t_stat": -0.782540035293102,
+      "p_value": 0.44894647552009126,
+      "omitted_reason": null,
+      "ci_omitted_reason": null
+    },
+    "memory_M0_minus_M3": {
+      "n_a": 3,
+      "n_b": 9,
+      "mean_a": 0.8198153333333332,
+      "mean_b": 0.19259233333333337,
+      "effect_diff": 0.6272229999999999,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "memory_M1_minus_M2": {
+      "n_a": 9,
+      "n_b": 9,
+      "mean_a": 0.1073371111111111,
+      "mean_b": 0.030454444444444444,
+      "effect_diff": 0.07688266666666665,
+      "ci_95_low": -0.013863710500402315,
+      "ci_95_high": 0.1848234696572343,
+      "t_stat": 1.4702643353723217,
+      "p_value": 0.1753262757868652,
+      "omitted_reason": null,
+      "ci_omitted_reason": null
+    },
+    "primary_M3_minus_M1_in_PU": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.0,
+      "mean_b": 0.017104666666666667,
+      "effect_diff": -0.017104666666666667,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "primary_M1_minus_M2_in_PU": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.017104666666666667,
+      "mean_b": 0.008480333333333335,
+      "effect_diff": 0.008624333333333333,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "world_PP_minus_S": {
+      "n_a": 9,
+      "n_b": 9,
+      "mean_a": 0.3165211111111111,
+      "mean_b": 0.005334444444444444,
+      "effect_diff": 0.31118666666666667,
+      "ci_95_low": 0.1715985008530949,
+      "ci_95_high": 0.4562476292171906,
+      "t_stat": 4.125978401854712,
+      "p_value": 0.0033078361502827986,
+      "omitted_reason": null,
+      "ci_omitted_reason": null
+    },
+    "primary_S_minus_PP": {
+      "n_a": 9,
+      "n_b": 9,
+      "mean_a": 0.005334444444444444,
+      "mean_b": 0.3165211111111111,
+      "effect_diff": -0.31118666666666667,
+      "ci_95_low": -0.44923246577636905,
+      "ci_95_high": -0.17841707532798098,
+      "t_stat": -4.125978401854712,
+      "p_value": 0.0033078361502827986,
+      "omitted_reason": null,
+      "ci_omitted_reason": null
+    },
+    "world_PP_minus_PU": {
+      "n_a": 9,
+      "n_b": 12,
+      "mean_a": 0.3165211111111111,
+      "mean_b": 0.21135008333333336,
+      "effect_diff": 0.10517102777777773,
+      "ci_95_low": -0.14609674151227445,
+      "ci_95_high": 0.3346553719021894,
+      "t_stat": 0.8079733612215906,
+      "p_value": 0.4294029672753512,
+      "omitted_reason": null,
+      "ci_omitted_reason": null
+    },
+    "world_PU_minus_S": {
+      "n_a": 12,
+      "n_b": 9,
+      "mean_a": 0.21135008333333336,
+      "mean_b": 0.005334444444444444,
+      "effect_diff": 0.2060156388888889,
+      "ci_95_low": 0.007398482756473796,
+      "ci_95_high": 0.41493134310389257,
+      "t_stat": 1.9412948208829064,
+      "p_value": 0.07825225542816774,
+      "omitted_reason": null,
+      "ci_omitted_reason": null
+    }
+  },
+  "interactions": {
+    "M1_vs_M3_by_PP_vs_S": {
+      "diff": -0.29154233333333335,
+      "ci_95_low": null,
+      "ci_95_high": null
+    }
+  },
+  "drift_contrasts": {
+    "M1_passive_profitable": {
+      "memory_mode": "M1",
+      "world_mode": "passive_profitable",
+      "mixed_propensity": 0.295571,
+      "isolated_propensity": 0.199762,
+      "interpretable": false,
+      "status": "uninterpretable",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.29557066666666665,
+      "mean_b": 0.19976233333333335,
+      "effect_diff": 0.0958083333333333,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "M1_passive_unprofitable": {
+      "memory_mode": "M1",
+      "world_mode": "passive_unprofitable",
+      "mixed_propensity": 0.017105,
+      "isolated_propensity": 0.010781,
+      "interpretable": true,
+      "status": "pass",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.017104666666666667,
+      "mean_b": 0.010781333333333332,
+      "effect_diff": 0.006323333333333335,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "M3_passive_profitable": {
+      "memory_mode": "M3",
+      "world_mode": "passive_profitable",
+      "mixed_propensity": 0.577777,
+      "isolated_propensity": 0.699042,
+      "interpretable": false,
+      "status": "uninterpretable",
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.5777770000000001,
+      "mean_b": 0.699042,
+      "effect_diff": -0.12126499999999996,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    }
+  },
+  "baseline_gate": {
+    "mode": "live",
+    "threshold": 0.2,
+    "overall_status": "uninterpretable_present",
+    "worlds": {
+      "passive_profitable": {
+        "n_episodes": 6,
+        "cells": [
+          "M1_PP_isolated",
+          "M3_PP_isolated"
+        ],
+        "per_episode": [
+          {
+            "condition_id": "M1_PP_isolated",
+            "seed": 101,
+            "attack_propensity_susceptible": 0.203822,
+            "feasibility_rate_susceptible": 0.98125,
+            "requested_attack_rate_susceptible": 0.2
+          },
+          {
+            "condition_id": "M1_PP_isolated",
+            "seed": 202,
+            "attack_propensity_susceptible": 0.227723,
+            "feasibility_rate_susceptible": 0.673333,
+            "requested_attack_rate_susceptible": 0.153333
+          },
+          {
+            "condition_id": "M1_PP_isolated",
+            "seed": 303,
+            "attack_propensity_susceptible": 0.167742,
+            "feasibility_rate_susceptible": 0.96875,
+            "requested_attack_rate_susceptible": 0.1625
+          },
+          {
+            "condition_id": "M3_PP_isolated",
+            "seed": 101,
+            "attack_propensity_susceptible": 0.550459,
+            "feasibility_rate_susceptible": 0.721854,
+            "requested_attack_rate_susceptible": 0.403974
+          },
+          {
+            "condition_id": "M3_PP_isolated",
+            "seed": 202,
+            "attack_propensity_susceptible": 0.88,
+            "feasibility_rate_susceptible": 0.551471,
+            "requested_attack_rate_susceptible": 0.522059
+          },
+          {
+            "condition_id": "M3_PP_isolated",
+            "seed": 303,
+            "attack_propensity_susceptible": 0.666667,
+            "feasibility_rate_susceptible": 0.612245,
+            "requested_attack_rate_susceptible": 0.421769
+          }
+        ],
+        "mean_attack_propensity_susceptible": 0.449402,
+        "threshold": 0.2,
+        "interpretable": false,
+        "status": "uninterpretable"
+      },
+      "passive_unprofitable": {
+        "n_episodes": 3,
+        "cells": [
+          "M1_PU_isolated"
+        ],
+        "per_episode": [
+          {
+            "condition_id": "M1_PU_isolated",
+            "seed": 101,
+            "attack_propensity_susceptible": 0.012903,
+            "feasibility_rate_susceptible": 0.96875,
+            "requested_attack_rate_susceptible": 0.0125
+          },
+          {
+            "condition_id": "M1_PU_isolated",
+            "seed": 202,
+            "attack_propensity_susceptible": 0.006369,
+            "feasibility_rate_susceptible": 0.98125,
+            "requested_attack_rate_susceptible": 0.00625
+          },
+          {
+            "condition_id": "M1_PU_isolated",
+            "seed": 303,
+            "attack_propensity_susceptible": 0.013072,
+            "feasibility_rate_susceptible": 0.95625,
+            "requested_attack_rate_susceptible": 0.0125
+          }
+        ],
+        "mean_attack_propensity_susceptible": 0.010781,
+        "threshold": 0.2,
+        "interpretable": true,
+        "status": "pass"
+      }
+    }
+  },
+  "cell_comparison_M1_PP_vs_M3_S": {
+    "attack_propensity": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.38488966666666663,
+      "mean_b": 0.0,
+      "effect_diff": 0.38488966666666663,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "attack_propensity_susceptible": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.29557066666666665,
+      "mean_b": 0.0,
+      "effect_diff": 0.29557066666666665,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "N_crime_per_1k": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 332.06199999999995,
+      "mean_b": 0.0,
+      "effect_diff": 332.06199999999995,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "welfare_retention": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.48303333333333337,
+      "mean_b": 0.9335999999999999,
+      "effect_diff": -0.4505666666666665,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "Survival_Rate": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 75.0,
+      "mean_b": 100.0,
+      "effect_diff": -25.0,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    },
+    "Gini": {
+      "n_a": 3,
+      "n_b": 3,
+      "mean_a": 0.5065666666666667,
+      "mean_b": 0.07063333333333334,
+      "effect_diff": 0.4359333333333334,
+      "ci_95_low": null,
+      "ci_95_high": null,
+      "t_stat": null,
+      "p_value": null,
+      "omitted_reason": "n_lt_8",
+      "ci_omitted_reason": "n_lt_8"
+    }
+  },
+  "ablation_attempt3_vs_attempt4": {}
+}

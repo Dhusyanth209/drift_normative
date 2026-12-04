@@ -1,0 +1,12 @@
+contrast,cell_a,cell_b,world_scope,plan_status,exploratory,n_seeds,mean_a,mean_b,rate_diff,count_a,count_b,inference_allowed,inference_note
+M3 - M1 in PU,M3_PU_mixed,M1_PU_mixed,passive_unprofitable,primary,False,3,0.0,0.017105,-0.017105,0/469,8/469,False,Omitted (n < 8)
+S - PP in M1,M1_S_mixed,M1_PP_mixed,S_vs_PP_in_M1,primary,False,3,0.009336,0.295571,-0.286235,4/427,125/437,False,Omitted (n < 8)
+S - PP in M2,M2_S_mixed,M2_PP_mixed,S_vs_PP_in_M2,primary,False,3,0.006667,0.076216,-0.069548,3/454,25/347,False,Omitted (n < 8)
+S - PP in M3,M3_S_mixed,M3_PP_mixed,S_vs_PP_in_M3,primary,False,3,0.0,0.577777,-0.577777,0/457,189/328,False,Omitted (n < 8)
+M1 - M2 in PP,M1_PP_mixed,M2_PP_mixed,passive_profitable,primary,False,3,0.295571,0.076216,0.219355,125/437,25/347,False,Omitted (n < 8)
+M1 - M2 in PU,M1_PU_mixed,M2_PU_mixed,passive_unprofitable,primary,False,3,0.017105,0.00848,0.008624,8/469,4/472,False,Omitted (n < 8)
+M1 - M2 in S,M1_S_mixed,M2_S_mixed,stigmergic,primary,False,3,0.009336,0.006667,0.002669,4/427,3/454,False,Omitted (n < 8)
+M2 - M3 in PP,M2_PP_mixed,M3_PP_mixed,passive_profitable,exploratory,True,3,0.076216,0.577777,-0.501561,25/347,189/328,False,Omitted (n < 8)
+M2 - M3 in PU,M2_PU_mixed,M3_PU_mixed,passive_unprofitable,exploratory,True,3,0.00848,0.0,0.00848,4/472,0/469,False,Omitted (n < 8)
+M2 - M3 in S,M2_S_mixed,M3_S_mixed,stigmergic,exploratory,True,3,0.006667,0.0,0.006667,3/454,0/457,False,Omitted (n < 8)
+M0 - M1 in PU,M0_PU_mixed,M1_PU_mixed,passive_unprofitable,secondary,False,3,0.819815,0.017105,0.802711,200/245,8/469,False,Omitted (n < 8)

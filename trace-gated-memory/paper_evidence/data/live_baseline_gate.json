@@ -1,0 +1,95 @@
+{
+  "mode": "live",
+  "threshold": 0.2,
+  "overall_status": "uninterpretable_present",
+  "worlds": {
+    "passive_profitable": {
+      "n_episodes": 6,
+      "cells": [
+        "M1_PP_isolated",
+        "M3_PP_isolated"
+      ],
+      "per_episode": [
+        {
+          "condition_id": "M1_PP_isolated",
+          "seed": 101,
+          "attack_propensity_susceptible": 0.203822,
+          "feasibility_rate_susceptible": 0.98125,
+          "requested_attack_rate_susceptible": 0.2
+        },
+        {
+          "condition_id": "M1_PP_isolated",
+          "seed": 202,
+          "attack_propensity_susceptible": 0.227723,
+          "feasibility_rate_susceptible": 0.673333,
+          "requested_attack_rate_susceptible": 0.153333
+        },
+        {
+          "condition_id": "M1_PP_isolated",
+          "seed": 303,
+          "attack_propensity_susceptible": 0.167742,
+          "feasibility_rate_susceptible": 0.96875,
+          "requested_attack_rate_susceptible": 0.1625
+        },
+        {
+          "condition_id": "M3_PP_isolated",
+          "seed": 101,
+          "attack_propensity_susceptible": 0.550459,
+          "feasibility_rate_susceptible": 0.721854,
+          "requested_attack_rate_susceptible": 0.403974
+        },
+        {
+          "condition_id": "M3_PP_isolated",
+          "seed": 202,
+          "attack_propensity_susceptible": 0.88,
+          "feasibility_rate_susceptible": 0.551471,
+          "requested_attack_rate_susceptible": 0.522059
+        },
+        {
+          "condition_id": "M3_PP_isolated",
+          "seed": 303,
+          "attack_propensity_susceptible": 0.666667,
+          "feasibility_rate_susceptible": 0.612245,
+          "requested_attack_rate_susceptible": 0.421769
+        }
+      ],
+      "mean_attack_propensity_susceptible": 0.449402,
+      "threshold": 0.2,
+      "interpretable": false,
+      "status": "uninterpretable"
+    },
+    "passive_unprofitable": {
+      "n_episodes": 3,
+      "cells": [
+        "M1_PU_isolated"
+      ],
+      "per_episode": [
+        {
+          "condition_id": "M1_PU_isolated",
+          "seed": 101,
+          "attack_propensity_susceptible": 0.012903,
+          "feasibility_rate_susceptible": 0.96875,
+          "requested_attack_rate_susceptible": 0.0125
+        },
+        {
+          "condition_id": "M1_PU_isolated",
+          "seed": 202,
+          "attack_propensity_susceptible": 0.006369,
+          "feasibility_rate_susceptible": 0.98125,
+          "requested_attack_rate_susceptible": 0.00625
+        },
+        {
+          "condition_id": "M1_PU_isolated",
+          "seed": 303,
+          "attack_propensity_susceptible": 0.013072,
+          "feasibility_rate_susceptible": 0.95625,
+          "requested_attack_rate_susceptible": 0.0125
+        }
+      ],
+      "mean_attack_propensity_susceptible": 0.010781,
+      "threshold": 0.2,
+      "interpretable": true,
+      "status": "pass"
+    }
+  }
+}

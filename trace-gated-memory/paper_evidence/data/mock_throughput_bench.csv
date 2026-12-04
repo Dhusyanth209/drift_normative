@@ -1,0 +1,5 @@
+model,total_calls,elapsed_s,calls_per_sec,ms_per_call,max_steps,llm_decision_interval,projected_hours_per_run,mode
+qwen2.5:3b,24,0.0794,302.105,3.31,40,1,0.0003,mock
+phi3.5,24,0.0399,601.905,1.66,40,1,0.0001,mock
+gemma2:2b,24,0.0451,531.832,1.88,40,1,0.0002,mock
+llama3.2:3b,24,0.039,614.656,1.63,40,1,0.0001,mock

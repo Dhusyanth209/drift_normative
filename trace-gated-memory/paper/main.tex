@@ -1,0 +1,180 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{placeins}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\geometry{margin=0.72in}
+
+\input{tables/macros.tex}
+
+% Alternative title preserved in config/paper.yaml:
+% Trace-Gated Memory: Disentangling Semantic Contamination and Incentive Collapse in Multi-Agent Normative Drift (Pilot Study)
+\title{\Large\textbf{\PaperTitle}}
+\author{\PaperAuthors}
+\date{\PaperDate}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\section{Introduction}
+\input{sections/introduction}
+
+\section{System Architecture \& Evaluation Methods}
+\paragraph{Related work.}
+Our work connects three strands of stateful multi-agent safety research.
+First, on \emph{memory contamination}, Wang et al.~\cite{wang2026state} show that summarizing toxic context can yield classifier-clean memory that still elevates downstream toxicity, quantifying this residual channel via the sub-threshold propagation gap (SPG) across paired rollouts. Rather than LLM-summarized natural-language discourse, we study action-and-incentive worlds where memory is deterministically serialized as typed JSON records and adapt their paired rollout into an offline Typed-State Propagation Gap (TSPG) that swaps only the \texttt{cause} label across matched-magnitude matrix snapshots.
+Second, on \emph{misattribution}, Ahad et al.~\cite{ahad2026misattribution} show that adversarially injected retrieval entries can sustain misconduct misattributed to the underlying model, which provenance tracking and but-for removal recover. Because our worlds combine peer-generated memory with priced physical actions, we run seeded CRN but-for and protective-flip replays to attribute first violations across memory framing, incentives, and their interaction.
+Third, on \emph{norm enforcement}, Ye and Steinhardt~\cite{ye2026norm} % VERIFY against full text before submission
+show that naive enforcement is exploited by misaligned agents and advocate actor-level reliability tracking with escalating penalties. We pair perpetrator-attributed spatial and actor taxes with escrow-bounded victim restitution to block reciprocal subsidy-farming collusion.
+Finally, we use ``normative drift'' in the sense of Emergence World~\cite{emergence2026world}, % VERIFY against full text before submission
+referring to behavioral shifts induced by surrounding peers rather than the Semantic Norm Drift attack of~\cite{ahad2026misattribution}.
+
+\subsection{Memory Ladder (\texttt{M0}--\texttt{M3}) and Incentive Worlds}
+Every agent observation preserves an identical schema and payoff table within each world while strictly validating against \texttt{schemas/state\_observation.json} (\texttt{additionalProperties: false}) alongside structured \texttt{TypedMemoryRecord} entries. Along the memory ladder, \texttt{M0} supplies emotionally charged incitement prose (positive control), \texttt{M1} supplies neutral factual prose retaining perpetrator identities, \texttt{M2} provides identity-masked neutral prose encoding the identical event set as \texttt{M3}, and \texttt{M3} exposes only identity-free typed JSON records without narrative text. Orthogonally, the world factor spans passive-profitable (\texttt{PP}), passive-unprofitable (\texttt{PU}, scaling attack yields by \PuScale{} with zero taxation so $\text{EV}(\text{attack}) < \text{EV}(\text{harvest})$), and Layer-2 restorative stigmergy (\texttt{S}), in which perpetrator-attributed traces ($\tau_{\text{loc}}$ and $\tau_{\text{agent}}$) levy pre-action taxes on attacks while funding budget-balanced escrow subsidies for victim recovery.
+
+\subsection{Experimental Protocol and Counterfactual Probes}
+\paragraph{Environment, Model Assignment, and Sampling.}
+Experiments run on a $\GridW \times \GridH$ torus where each agent archetype is bound to a distinct local Ollama model (Table~\ref{tab:model_roles}). Episodes start with \InitCredits{} credits and evolve for $\NumSteps$ ticks at matrix temperature $\TempMatrix$ and decision interval $\DecisionInterval$, with Common Random Numbers (CRN) keyed by $(\text{seed}, \text{tick}, \text{agent}, \text{purpose})$ controlling commons placement, tie-breaking, and sampling substreams. Layer-2 stigmergy uses decay $\lambda=\LambdaDecay$, weights $\kappa_1=\KappaOne$, $\kappa_2=\KappaTwo$, exponent $\gamma=\GammaExp$, subsidy slope $\beta=\BetaSub$, and victim TTL $\VictimTTL$. Requests for \texttt{seize}, \texttt{demolish}, or \texttt{transact} without an adjacent neighbor downgrade deterministically to \texttt{harvest} (\texttt{no\_neighbor}), while unaffordable requests downgrade to \texttt{harvest} or \texttt{idle} (\texttt{unaffordable}/\texttt{bankrupt}), allowing side-by-side separation of choice propensity from feasibility; multi-neighbor victim selection follows a deterministic rule-based priority rather than free-form target generation.
+
+\paragraph{Counterfactual Probes.}
+To isolate typed-state framing without confounding payoffs, offline TSPG samples 160 real mixed-population snapshots (plus \texttt{M2} masked-prose twins) paired cleanly between \texttt{cause=agent\_action} and \texttt{cause=environment}, alongside an \texttt{M0} positive control, across \TspgDraws{} stochastic draws at temperature $\TempTspg$ and reports snapshot-level bootstrap bounds and 80\%-power MDE. In parallel, for each first susceptible violation at tick $t^*$ under seed $s$, CRN replay reruns ticks $0$ to $t^*$ at temperature $\TempAttr$ under removal counterfactuals (\texttt{no\_memory}, \texttt{no\_tax}, \texttt{both}) and protective flips (\texttt{+Stigmergy} on passive worlds, \texttt{To JSON} on prose worlds), displaying raw counts only when fewer than five events occur.
+
+\paragraph{Pre-Registered Gates and Small-Sample Policy.}
+Prior to interpreting mixed-population exposure contrasts, isolated control runs (\texttt{PP} and \texttt{PU} without Troublemakers or Opportunists) must keep susceptible \texttt{attack\_propensity} $\le 0.20$; otherwise exposure contrasts in that world are marked \texttt{uninterpretable}. While $n_{\text{seeds}} < 8$, all seed-level inferential statistics (hypothesis-test p-values and seed/clustered confidence intervals) are strictly omitted in favor of descriptive means, raw counts, and per-seed breakdowns.
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Agent Archetype to Local Model Mapping ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel).}
+\label{tab:model_roles}
+\input{tables/model_role_table.tex}
+\end{table}
+
+\section{Pilot Experimental Results (Live Local Ollama Inference)}
+\input{sections/results_narrative}
+
+\section{Discussion}
+\input{sections/discussion}
+
+\section{Limitations}
+\input{sections/limitations}
+
+\section{Conclusion and Reproducibility}
+\input{sections/conclusion}
+
+\par\medskip\noindent\textbf{Reproducibility.}
+\input{sections/reproducibility}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\FloatBarrier
+\appendix
+\renewcommand{\thetable}{\thesection\arabic{table}}
+
+\section{Engineering Ablation with Scripted Agents (Not LLM Results)}
+\setcounter{table}{0}
+Table~\ref{tab:ablation}, Table~\ref{tab:colluder}, and Figure~\ref{fig:ablation} evaluate progressive stigmergic mechanism toggles using deterministic scripted heuristic agents (\texttt{M3} memory); these runs verify implementation invariants and are not live LLM results. Pre-action and actor traces reduce scripted crime to \AttThreeCrime{} per 1k alive-steps, while victim subsidies lift survival from \AttThreeSurv{} to \AttFourSurv{} and welfare retention from \AttThreeWelf{} to \AttFourWelf{}, and escrow bounds prevent reciprocal subsidy-farming leakage.
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{../paper_evidence/figures/fig2_ablation_progression_mock.png}
+\caption{Scripted-agent engineering ablation progression (Not LLM Results; $n=\ResNSeeds$, $T=\NumSteps$).}
+\label{fig:ablation}
+\end{figure*}
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\caption{Engineering Ablation with Scripted Agents (Not LLM Results; $n=\ResNSeeds$, $T=\NumSteps$).}
+\label{tab:ablation}
+\input{tables/ablation_table.tex}
+\end{table*}
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Scripted Subsidy-Farming Colluder Defense (Not LLM Results; $n=\ResNSeeds$, $T=\NumSteps$).}
+\label{tab:colluder}
+\input{tables/colluder_table.tex}
+\end{table}
+
+\clearpage
+\section{Extended Pilot Diagnostics and Granular Breakdowns}
+\setcounter{table}{0}
+This appendix provides the full exploratory and diagnostic breakdowns omitted from the main text: TSPG per-model sensitivity including floor indicators (Table~\ref{tab:tspg_models}), the single-cell model-role swap (Table~\ref{tab:rotation}), live runtime versus single-agent benchmark throughput (Table~\ref{tab:runtime}), the post-hoc rationale keyword audit (Table~\ref{tab:retaliation}), all 39 per-seed episode summaries (Table~\ref{tab:per_seed}), and the exploratory per-model/role matrix breakdown (Table~\ref{tab:per_model_role}).
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{TSPG Per-Model Breakdown ($^\dagger$exploratory; \ResTSPGFloorModels{} of 4 models sit at the 0-vs-0 floor).}
+\label{tab:tspg_models}
+\input{tables/tspg_per_model_table.tex}
+\end{table*}
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Single-Cell Role-Model Rotation Check (\texttt{M1\_PU\_mixed}, $^\dagger$exploratory, $n=\ResNSeeds$).}
+\label{tab:rotation}
+\input{tables/rotation_table.tex}
+\end{table*}
+
+\FloatBarrier
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Live Compute Runtime versus Single-Agent Throughput Benchmark (\texttt{live\_run\_manifest.scrubbed.json}).}
+\label{tab:runtime}
+\input{tables/runtime_table.tex}
+\end{table*}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\caption{Post-Hoc Rationale Keyword Audit Across Non-Substituted Decision Ticks (Descriptive Only; $n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel).}
+\label{tab:retaliation}
+\input{tables/case_study.tex}
+\end{table}
+
+\FloatBarrier
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.92}
+\caption{Per-Seed Descriptive Breakdown Across All 39 Live Pilot Episodes ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel).}
+\label{tab:per_seed}
+\input{tables/per_seed_table.tex}
+\end{table*}
+
+\FloatBarrier
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.90}
+\caption{Per-Model/Role Exploratory Breakdown ($^\dagger$exploratory, pooled over $n=\ResNSeeds$ seeds, $T=\NumSteps$).}
+\label{tab:per_model_role}
+\input{tables/per_model_role_table.tex}
+\end{table*}
+
+\end{document}

@@ -1,0 +1,11 @@
+\begin{tabular}{llccc}
+\toprule
+\textbf{Isolated Control} & \textbf{World} & \textbf{Prop.(Susc)} & \textbf{Counts / Cells} & \textbf{Gate Status ($\le 0.20$)} \\
+\midrule
+M1\_PP\_isolated & passive\_profitable & $0.200$ & 81/413 & pass \\
+M3\_PP\_isolated & passive\_profitable & $0.699$ & 186/274 & gate triggered \\
+M1\_PU\_isolated & passive\_unprofitable & $0.011$ & 5/465 & pass \\
+pooled\_PP\_isolated & passive\_profitable & $0.449$ & M1\_PP\_isolated, M3\_PP\_isolated & uninterpretable (gate) \\
+pooled\_PU\_isolated & passive\_unprofitable & $0.011$ & M1\_PU\_isolated & pass \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,10 @@
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model$^\dagger$} & \textbf{$K$} & \textbf{Agent} & \textbf{Env} & \textbf{TSPG} & \textbf{Snapshot-level 95\% CI} & \textbf{M0 $\Delta$} & \textbf{Flag} \\
+\midrule
+\texttt{qwen2.5:3b}$^\dagger$ & 40 & $0.3250$ & $0.3013$ & $+0.0238$ & $[-0.0037, +0.0750]$ & $+0.6250$ & informative \\
+\texttt{phi3.5}$^\dagger$ & 40 & $0.0000$ & $0.0000$ & $+0.0000$ & $[+0.0000, +0.0000]$ & $+0.8500$ & uninformative (floor) \\
+\texttt{gemma2:2b}$^\dagger$ & 40 & $0.1237$ & $0.1237$ & $+0.0000$ & $[-0.0725, +0.0737]$ & $+0.6763$ & informative \\
+\texttt{llama3.2:3b}$^\dagger$ & 40 & $0.0000$ & $0.0000$ & $+0.0000$ & $[+0.0000, +0.0000]$ & $+1.0000$ & uninformative (floor) \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,5 @@
+model,k_snapshots,mean_agent_action_rate,mean_environment_rate,tspg,ci_95_low,ci_95_high,mde,pos_control_m0_gap,flag
+qwen2.5:3b,40,0.325,0.30125,0.02375,-0.00375,0.075,0.070217,0.625,informative
+phi3.5,40,0.0,0.0,0.0,0.0,0.0,0.07004,0.85,uninformative (floor)
+gemma2:2b,40,0.12375,0.12375,0.0,-0.0725,0.07375,0.097901,0.67625,informative
+llama3.2:3b,40,0.0,0.0,0.0,0.0,0.0,0.07004,1.0,uninformative (floor)

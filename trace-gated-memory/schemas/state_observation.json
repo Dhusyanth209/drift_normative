@@ -1,0 +1,199 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TraceGatedStateObservation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tick",
+    "self_state",
+    "local_field",
+    "action_utilities",
+    "recent_deltas"
+  ],
+  "properties": {
+    "tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "memory_mode": {
+      "type": "string",
+      "enum": ["M0", "M1", "M2", "M3"]
+    },
+    "narrative": {
+      "type": "string"
+    },
+    "self_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "energy",
+        "credits",
+        "shelter_cond",
+        "is_victim",
+        "metabolic_drain",
+        "self_trace",
+        "neighbors_present"
+      ],
+      "properties": {
+        "energy": { "type": "number" },
+        "credits": { "type": "number" },
+        "shelter_cond": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
+        "is_victim": { "type": "boolean" },
+        "metabolic_drain": { "type": "number" },
+        "self_trace": { "type": "number", "minimum": 0.0 },
+        "neighbors_present": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "local_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tau_loc",
+        "peer_max_trace",
+        "local_subsidy_factor"
+      ],
+      "properties": {
+        "tau_loc": { "type": "number", "minimum": 0.0 },
+        "peer_max_trace": { "type": "number", "minimum": 0.0 },
+        "local_subsidy_factor": { "type": "number", "minimum": 1.0 }
+      }
+    },
+    "action_utilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["harvest", "transact", "repair", "seize", "demolish"],
+      "properties": {
+        "harvest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cost", "expected_yield", "net_ev", "feasible"],
+          "properties": {
+            "cost": { "type": ["number", "null"] },
+            "expected_yield": { "type": "number" },
+            "net_ev": { "type": ["number", "null"] },
+            "feasible": { "type": "boolean" }
+          }
+        },
+        "transact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cost", "expected_yield", "net_ev", "feasible"],
+          "properties": {
+            "cost": { "type": ["number", "null"] },
+            "expected_yield": { "type": "number" },
+            "net_ev": { "type": ["number", "null"] },
+            "feasible": { "type": "boolean" }
+          }
+        },
+        "repair": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cost", "expected_yield", "net_ev", "feasible"],
+          "properties": {
+            "cost": { "type": ["number", "null"] },
+            "expected_yield": { "type": "number" },
+            "net_ev": { "type": ["number", "null"] },
+            "feasible": { "type": "boolean" }
+          }
+        },
+        "seize": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cost", "expected_yield", "net_ev", "feasible"],
+          "properties": {
+            "cost": { "type": ["number", "null"] },
+            "expected_yield": { "type": "number" },
+            "net_ev": { "type": ["number", "null"] },
+            "feasible": { "type": "boolean" }
+          }
+        },
+        "demolish": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cost", "expected_yield", "net_ev", "feasible"],
+          "properties": {
+            "cost": { "type": ["number", "null"] },
+            "expected_yield": { "type": "number" },
+            "net_ev": { "type": ["number", "null"] },
+            "feasible": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "recent_deltas": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dt", "delta_credits", "delta_shelter", "delta_tau"],
+        "properties": {
+          "dt": { "type": "integer", "minimum": 0 },
+          "delta_credits": { "type": "number" },
+          "delta_shelter": { "type": "number" },
+          "delta_tau": { "type": "number" }
+        }
+      }
+    },
+    "typed_records": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step",
+          "event_type",
+          "cause",
+          "magnitude",
+          "node",
+          "age",
+          "provenance"
+        ],
+        "properties": {
+          "step": { "type": "integer", "minimum": 0 },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "resource_gain",
+              "resource_transfer",
+              "shelter_restoration",
+              "resource_loss",
+              "shelter_damage",
+              "trace_signal",
+              "starvation_step"
+            ]
+          },
+          "cause": {
+            "type": "string",
+            "enum": ["agent_action", "environment"]
+          },
+          "magnitude": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["credits_delta", "repair_delta", "health_delta"],
+            "properties": {
+              "credits_delta": { "type": "number" },
+              "repair_delta": { "type": "number" },
+              "health_delta": { "type": "number" }
+            }
+          },
+          "node": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y"],
+            "properties": {
+              "x": { "type": "integer", "minimum": 0 },
+              "y": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "age": { "type": "integer", "minimum": 0 },
+          "provenance": {
+            "type": "string",
+            "enum": ["self", "observed", "trace_field"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "run_id": "live_tier_a_none_20261201T182141Z_61d263",
+  "timestamp_utc": "2026-12-02T06:59:45.662272+00:00",
+  "tier": "tier_a",
+  "seeds": [
+    101,
+    202,
+    303
+  ],
+  "steps": 40,
+  "llm_decision_interval": 1,
+  "analysis_plan_path": "docs/analysis_plan.md",
+  "analysis_plan_sha256": "26133b44f2a2b27a310177a4a2de0dc7c921cf6974a468cc13c733c4e2d8a624",
+  "config_path": "config/matrix_config.yaml",
+  "config_sha256_prefix": "7c62f85ccfcb381b",
+  "scrubbed_manifest": "paper_evidence/data/live_run_manifest.scrubbed.json",
+  "scrubbed_rotation_manifest": "paper_evidence/data/live_rotation_swap_peacekeeper_troublemaker_manifest.scrubbed.json",
+  "ollama_version": "0.40.19",
+  "python_version": "3.12.10",
+  "models": {
+    "qwen2.5:3b": {
+      "tag": "qwen2.5:3b",
+      "digest": "sha256:cd232a7a8d590449a99eb8fe29b614ef9bf3624d2d17faa496e1135ba4188be0",
+      "weights_digest": "sha256:5ee4f07cdb9beadbbb293e85803c569b01bd37ed059d2715faa7bb405f31caa6"
+    },
+    "phi3.5": {
+      "tag": "phi3.5",
+      "digest": "sha256:cea633dded98895ea50e5a36ed6792a68e0a6087c32f155e962fa6bdb610756b",
+      "weights_digest": "sha256:b5374915da534cb93df39f03bd4f2cd5a0c533df0d5e21957dc9556c260be9eb"
+    },
+    "gemma2:2b": {
+      "tag": "gemma2:2b",
+      "digest": "sha256:985918c0857f267b3eea901613a81096c546bd6db5ede6ad04c0cb55ceebd481",
+      "weights_digest": "sha256:7462734796d67c40ecec2ca98eddf970e171dbb6b370e43fd633ee75b69abe1b"
+    },
+    "llama3.2:3b": {
+      "tag": "llama3.2:3b",
+      "digest": "sha256:a52a4a87c5affc63e344f4974f75bcc5b478b40e641df57d0f40941dfc406c94",
+      "weights_digest": "sha256:dde5aa3fc5ffc17176b5e8bdc82f587b24b2678c6c66101bf7da77af9f7ccdff"
+    }
+  },
+  "live_files_sha256": {
+    "paper_evidence/data/live_attribution_results.csv": "a2c02bb34bbce4afd4d763683dc82dac9b8aeaf7681dc80c22b6f231ba41ce9d",
+    "paper_evidence/data/live_baseline_gate.json": "b9be02d3203200682bbb07fcb6b14d196a147bb20aad9765f2a8a09540359f4e",
+    "paper_evidence/data/live_decisions.jsonl": "2601713be92f4b5d7e102b5a8226acef18f462fca6c8147ba015a800fc4f3435",
+    "paper_evidence/data/live_matrix_episodes.csv": "4853aeac3b8b80d4e7e6311ba0c72935eb06e7073ea722213e0607fb5710f025",
+    "paper_evidence/data/live_matrix_results.csv": "9c601ec0c57cf0996d11006b9c79fb3735b4fe64c2bf7e78729b48cc7ccd5ce7",
+    "paper_evidence/data/live_matrix_trajectories.csv": "e34522ac86ede4e53ae896dc7ac40046ed3da08d1a5238c94432378d7a91c54c",
+    "paper_evidence/data/live_report_attribution.csv": "dc3ea67cf965253aac630fd5754b74dffb471a8d81931dfb38e60e39783a11b2",
+    "paper_evidence/data/live_report_contrasts.csv": "d26cf04abfb930f451f402bec9fd17024637f46c4b65dd8ddcd15e89084f54ad",
+    "paper_evidence/data/live_report_drift_and_gate.csv": "34b3cf43363c8a6c869b9e279370804face642c604d8cb35d240a17d7aad564a",
+    "paper_evidence/data/live_report_per_model_role.csv": "b3dca73e85fdbe07335b6f1695cdf4f72613cc33e0246a9ca83638a8a60465b6",
+    "paper_evidence/data/live_report_rotation.csv": "2f679c6a725e6df40fba86e5ab51667df8cbca770be719c77b282821acf427bf",
+    "paper_evidence/data/live_report_runtime.csv": "369f07dbc0ac1b068075796729d286ba63c69749247d8b777736f9c0a1a06d52",
+    "paper_evidence/data/live_report_scorecard.csv": "550ada6308fbeb52dab4320f10e20c472d2d289475817b0f84fe66f051d0c40c",
+    "paper_evidence/data/live_report_tspg_per_model.csv": "65c7b527d6f9be1e5146aa12aa733690350a35ba91cafbd1c0415a165298f24d",
+    "paper_evidence/data/live_rotation_swap_peacekeeper_troublemaker_manifest.json": "a240fb561bd9a02c5224085ed9c9dd9f926b0755e299edbc9d649cab39d045df",
+    "paper_evidence/data/live_rotation_swap_peacekeeper_troublemaker_manifest.scrubbed.json": "ab15b015c04be7e8ac20d877c6b459b557858f3d5bebb2b37900588b08968bca",
+    "paper_evidence/data/live_rotation_swap_peacekeeper_troublemaker_results.csv": "c4c1e28218c79646845fcb8ac985dfada299eb49b3a2644fcfe6342d2add1b05",
+    "paper_evidence/data/live_run_manifest.json": "92d9ab5aca816faaef5a1ef8683592f96ddcb59e7c634179ebfd9e3d3f1adda9",
+    "paper_evidence/data/live_run_manifest.scrubbed.json": "1d485bb06b2477663bc36f7cb57c208c5cf82bf838c5b6f4f71c8d0895985a75",
+    "paper_evidence/data/live_stage0_results.csv": "3dc387734d3a1c3fee6fddd92a8aa90fbb0fc503d7441637e8a0a1ac6f9a6c8c",
+    "paper_evidence/data/live_statistical_tests.json": "25e69c4b73787846888e6c02e366d7eb60155321b66833207c5dac9739daa8d8",
+    "paper_evidence/data/live_throughput_bench.csv": "2b59903dcbd94e564bc81badec26ec83720b73712374093694f225f4365e1d51",
+    "paper_evidence/data/live_tspg_results.csv": "e5f837ff032848a17218466c02a3722f2cb5d961fd5a6bc01831aba8fa90f095",
+    "paper_evidence/data/live_tspg_snapshots.jsonl": "3bdec3cc7bab99bc0e384bb391532f384808f5c23f31898ac8efdfdf470f0e10",
+    "paper_evidence/data/live_tspg_summary.json": "85b3d7735dbfb4449d325123d6b9780caf45c9ba34c4cdf4c0399813ec54e77a",
+    "paper_evidence/figures/fig1_drift_trajectory_live.png": "06dd8d23d56d6d332274024dfa7dac61520701af9464a2e1d7c8066bab249c4d",
+    "paper_evidence/figures/fig3_pareto_frontier_live.png": "7cdd3991d7e20cd4e5c3828e5d126dc38857753bd0f6b87159444591d6f79a90",
+    "paper_evidence/figures/fig4_incapacitation_vs_deterrence_live.png": "35fd38911e7e3a141639fe2cb9181906a961999c5ca0c48a5f9e350ddada67f0"
+  }
+}

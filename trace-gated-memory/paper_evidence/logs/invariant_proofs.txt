@@ -1,0 +1,4 @@
+﻿[PASS] Invariant 1 (Fix 1: Actor-Attributed Trace)
+[PASS] Invariant 2 (Fix 2: Asymmetric Victim Subsidy)
+[PASS] Invariant 3 (Fix 3: Pre-Action Trace Deposit)
+[PASS] Invariant 4 (Layer 1: Schema Purity & Zero Leakage)

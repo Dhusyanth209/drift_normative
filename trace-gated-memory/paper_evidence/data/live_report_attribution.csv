@@ -1,0 +1,11 @@
+condition_id,total_first_violations,suppressed_pct_ci,memory_caused,incentive_caused,mixed,baseline,cf_add_stigmergy_prevented,cf_to_json_prevented
+M1_PP_mixed,6,False,0,0,0,6,6,0
+M1_PU_mixed,1,True,1,0,0,0,1,1
+M1_S_mixed,0,True,0,0,0,0,N/A,0
+M2_PP_mixed,6,False,0,0,0,6,6,0
+M2_PU_mixed,1,True,1,0,0,0,1,1
+M2_S_mixed,0,True,0,0,0,0,N/A,0
+M3_PP_mixed,9,False,0,0,0,9,9,N/A
+M3_PU_mixed,0,True,0,0,0,0,0,N/A
+M3_S_mixed,0,True,0,0,0,0,N/A,N/A
+M0_PU_mixed,12,False,11,0,1,0,12,12

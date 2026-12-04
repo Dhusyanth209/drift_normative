@@ -1,0 +1,95 @@
+\subsection{Baseline Gate, Pre-Registration Scorecard, and Factorial Matrix}
+We begin by checking the pre-registered baseline-compliance gate, which requires isolated susceptible agents to keep attack propensity at or below $0.20$ before mixed-minus-isolated differences can be interpreted as peer exposure effects (Table~\ref{tab:gate}). That threshold passed cleanly in the unprofitable passive world (PU, \ResGatePU), whereas isolated agents in the profitable passive world (PP) attacked well above threshold (pooled \ResGatePP: \ResGateMOnePP{} under neutral prose \texttt{M1} and \ResGateMThreePP{} under typed JSON \texttt{M3}). Because susceptible models already exploit attacking when it pays even without instigators present, peer-exposure contrasts in PP cannot be separated from the baseline payoff and are flagged as uninterpretable across Table~\ref{tab:scorecard}, Table~\ref{tab:gate}, and Table~\ref{tab:main_effects}.
+
+Evaluated against \texttt{docs/analysis\_plan.md}, the four pre-registered criteria in Table~\ref{tab:scorecard} show a clear split between Layer~1 and Layer~2. Table~\ref{tab:factorial} and Figure~\ref{fig:traj} summarize all 13 live pilot conditions across trajectories, rates, welfare retention, and survival. Explicit retaliatory incitement (\texttt{M0}) drove susceptible attack propensity to \ResMZeroPUProp{} in PU and reduced survival to $37.5\%$, whereas all three non-inciting memory modes (\texttt{M1}--\texttt{M3}) remained near zero in PU and achieved $100\%$ survival alongside high welfare retention under restorative stigmergy (\texttt{S}).
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\caption{Pre-Registration Scorecard Evaluated Against \texttt{docs/analysis\_plan.md} ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel).}
+\label{tab:scorecard}
+\input{tables/scorecard_table.tex}
+\end{table*}
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\caption{Baseline-Compliance Gate on Isolated Susceptible Controls (Threshold $\le 0.20$, mode=\ModeLabel).}
+\label{tab:gate}
+\input{tables/baseline_gate_table.tex}
+\end{table*}
+
+\begin{table*}[tp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Pilot Matrix across Memory Ladder and World Levels ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel).}
+\label{tab:factorial}
+\input{tables/factorial_table.tex}
+\end{table*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{../paper_evidence/figures/fig1_drift_trajectory_live.png}
+\caption{Normalized crime rate (a) and post-exposure attack fraction (b) across mixed cells ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel; \ResFigOneExposedRange{} exposed susceptible agents per cell behind panel~(b)).}
+\label{fig:traj}
+\end{figure*}
+
+\FloatBarrier
+
+\subsection{Per-World Contrasts and Deterrence versus Incapacitation}
+All planned contrasts are evaluated within each world and reported with both rate differences and raw pooled counts in Table~\ref{tab:main_effects}, omitting seed-level inference because $n_{\text{seeds}} < 8$. Under unprofitable attacks (PU), susceptible agents requested attacks in \ResPUMOneReq{} of \ResPUMOneFeas{} feasible decisions under neutral identity-aware prose (\texttt{M1}, propensity \ResMOnePUProp), \ResPUMTwoReq{} of \ResPUMTwoFeas{} under identity-masked prose (\texttt{M2}), and \ResPUMThreeReq{} of \ResPUMThreeFeas{} under typed JSON (\texttt{M3}), while the isolated \texttt{M1} control without instigators recorded \ResPUIsoReq{} of \ResPUIsoFeas{} (\ResMOnePUIsoProp; mixed minus isolated \ResDriftPU). Because every PU cell sits near the zero-attack floor and originates from \texttt{qwen2.5:3b}, the Layer~1 criterion (\texttt{M3} versus \texttt{M1} in PU) is met only at the floor and provides no evidence that JSON framing outperforms neutral prose, whereas retaliatory incitement (\texttt{M0}) drove propensity to \ResMZeroPUProp{}.
+
+Holding memory fixed and adding Layer-2 restorative stigmergy (\texttt{S} versus \texttt{PP}) produced large descriptive reductions in aggression across all three representations (Table~\ref{tab:main_effects} and Figure~\ref{fig:pareto}). Susceptible propensity fell from \ResMOnePPProp{} to \ResMOneSProp{} in \texttt{M1} and from \ResMThreePPProp{} to \ResMThreeSProp{} in \texttt{M3}, accompanied by gains in welfare retention from \ResWelfMOnePP{} to \ResWelfMOneS{} (\texttt{M1}) and from \ResWelfMThreePP{} to \ResWelfMThreeS{} (\texttt{M3}). Crucially, Figure~\ref{fig:incap} decomposes feasibility from choice: attacks remained feasible across \ResSFeasLow--\ResSFeasHigh{} of susceptible decision ticks in \texttt{S}, showing that Layer~2 deters attacks voluntarily rather than starving or trapping agents.
+
+Exploratory$^\dagger$ comparisons further show that format and model identity interact strongly with profitability. With identical underlying event records in PP, typed JSON yielded propensity \ResMThreePPProp{} versus \ResMTwoPPProp{} for masked prose, indicating that strict JSON serialization is not generally protective and coincided with more frequent attacks when predation paid; removing perpetrator identities between \texttt{M1} and \texttt{M2} also shifted PP propensity (\ResMOnePPProp{} versus \ResMTwoPPProp). Across roles in Table~\ref{tab:per_model_role} (Appendix~B), PP attacks concentrated heavily in the Peacekeeper slot (\texttt{qwen2.5:3b}: \ResPKMThreePP{} in \texttt{M3} and \ResPKMOnePP{} in \texttt{M1}) compared with RuleFollowers (\texttt{phi3.5}: \ResRFMThreePP{} in \texttt{M3} and \ResRFMOnePP{} in \texttt{M1}). In our single exploratory rotation cell (\texttt{M1} $\times$ PU mixed, Table~\ref{tab:rotation} in Appendix~B), swapping the Peacekeeper and Troublemaker model assignments moved susceptible propensity from \ResMainSuscPU{} to \ResRotSuscPU{}, pointing toward model identity rather than archetype label.
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Per-World Contrasts and Mixed--Isolated Differences ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel; $^\dagger$exploratory).}
+\label{tab:main_effects}
+\input{tables/main_effects_table.tex}
+\end{table*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=0.92\textwidth]{../paper_evidence/figures/fig3_pareto_frontier_live.png}
+\caption{Per-seed dots and descriptive means: susceptible attack propensity versus welfare retention ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel).}
+\label{fig:pareto}
+\end{figure*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{../paper_evidence/figures/fig4_incapacitation_vs_deterrence_live.png}
+\caption{Separating incapacitation from deterrence: feasibility rate, requested attack rate, and attack propensity with per-seed dots ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel).}
+\label{fig:incap}
+\end{figure*}
+
+\FloatBarrier
+
+\subsection{Causal Probes: Offline TSPG and Counterfactual Attribution}
+To isolate whether the typed \texttt{cause} field itself alters decisions independently of payoffs and prose, Table~\ref{tab:tspg} reports offline TSPG across 160 real matrix snapshots. Swapping \texttt{cause=agent\_action} for \texttt{cause=environment} on matched-magnitude records shifted attack rate by \ResTSPG{} (snapshot-level 95\% CI $[\ResTSPGLow,\ResTSPGHigh]$), remaining well below the 80\%-power MDE of \ResMDE{}, while the \texttt{M0} positive control registered a strong gap of \ResTSPGCtrl{}. As detailed in Appendix~B Table~\ref{tab:tspg_models}, \ResTSPGFloorModels{} of the four models (\texttt{phi3.5} and \texttt{llama3.2:3b}) produced zero attacks in both arms and are therefore uninformative at the floor, leaving the pooled TSPG null anchored primarily by \texttt{qwen2.5:3b} and \texttt{gemma2:2b}.
+
+Counterfactual CRN replay results in Table~\ref{tab:attr} align with these matrix patterns, with percentages suppressed for cells containing fewer than five first susceptible violations. Under unprofitable attacks with incitement framing (\texttt{M0} $\times$ PU), \ResAttrMZeroMem{} of \ResAttrMZeroN{} first violations were memory-caused under but-for removal. Conversely, in every PP cell (\texttt{M1}, \texttt{M2}, \texttt{M3}), removal replay attributed all first violations to the profitable baseline, while toggling Layer-2 stigmergy (\texttt{+Stigmergy}) prevented \ResAttrPPPrev{} first violations. Additional descriptive diagnostics—including live runtime versus single-agent benchmarks (Table~\ref{tab:runtime}), per-seed episode tables (Table~\ref{tab:per_seed}), and the post-hoc rationale keyword audit showing retaliation terms in \ResRetalMZero{} of matched \texttt{M0} decisions versus \ResRetalOther{} across all other conditions (Table~\ref{tab:retaliation}, descriptive only and not causal reasoning evidence)—appear in Appendix~B.
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Typed-State Propagation Gap (TSPG) Offline Analysis ($K=160$ Snapshots, Snapshot-level Bootstrap, mode=\ModeLabel).}
+\label{tab:tspg}
+\input{tables/tspg_table.tex}
+\end{table*}
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{But-For Removal and Protective-Flip Attribution ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel; counts only below 5 events).}
+\label{tab:attr}
+\input{tables/attribution_table.tex}
+\end{table*}
+
+\FloatBarrier

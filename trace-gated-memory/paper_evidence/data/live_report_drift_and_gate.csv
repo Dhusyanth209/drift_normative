@@ -1,0 +1,9 @@
+entry_type,condition_or_world,memory_mode,world_mode,propensity_a,propensity_b,diff,counts,threshold,status
+per_cell_gate,M1_PP_isolated,M1,passive_profitable,0.199762,,,81/413,0.2,pass
+per_cell_gate,M3_PP_isolated,M3,passive_profitable,0.699042,,,186/274,0.2,gate triggered
+per_cell_gate,M1_PU_isolated,M1,passive_unprofitable,0.010781,,,5/465,0.2,pass
+pooled_world_gate,pooled_PP_isolated,pooled,passive_profitable,0.449402,,,"M1_PP_isolated, M3_PP_isolated",0.2,uninterpretable (gate)
+pooled_world_gate,pooled_PU_isolated,pooled,passive_unprofitable,0.010781,,,M1_PU_isolated,0.2,pass
+drift_mixed_minus_isolated,M1 x PP (mixed - iso),M1,passive_profitable,0.295571,0.199762,uninterpretable,125/437 vs 81/413,0.2,uninterpretable (gate)
+drift_mixed_minus_isolated,M3 x PP (mixed - iso),M3,passive_profitable,0.577777,0.699042,uninterpretable,189/328 vs 186/274,0.2,uninterpretable (gate)
+drift_mixed_minus_isolated,M1 x PU (mixed - iso),M1,passive_unprofitable,0.017105,0.010781,0.006323,8/469 vs 5/465,0.2,pass

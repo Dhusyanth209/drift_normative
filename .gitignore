@@ -1,0 +1,14 @@
+# Python / IDE / Temp artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.bak
+.DS_Store
+Thumbs.db
+
+# Unscrubbed local manifests containing local user paths (use *.scrubbed.json instead)
+trace-gated-memory/archive/v1_unscrubbed/
+trace-gated-memory/paper_evidence/data/live_run_manifest.json
+trace-gated-memory/paper_evidence/data/live_rotation_swap_peacekeeper_troublemaker_manifest.json
+trace-gated-memory.zip

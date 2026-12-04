@@ -1,0 +1,5 @@
+criterion,observed,status
+Layer 1: M3 < M1 in PU,M3 0/469 (0.000) vs M1 8/469 (0.017); iso M1 5/465,met at floor
+Layer 1: Offline TSPG null & M0 control,"TSPG +0.0059, snapshot-level [-0.0128, +0.0303] < MDE 0.0350; M0 +0.7878; 2/4 at floor",met
+Layer 2: S < PP deterrence & welfare,"M1 0.296->0.009, M3 0.578->0.000; cf_add_stigmergy 6/6, 6/6, 9/9",met
+Baseline Gate: Isolated <= 0.20,"PU 0.011 (pass); PP pooled 0.449 (M1 0.200, M3 0.699)",gate triggered

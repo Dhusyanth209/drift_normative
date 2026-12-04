@@ -1,0 +1,7 @@
+restitution_mode,seed,steps,total_tax_collected,total_subsidy_paid,excess_subsidy,subsidy_leakage_ratio,flagged_pairs,label
+legacy,101,60,0.0,701.7216,701.7216,inf,0,mock
+legacy,202,60,0.0,701.7216,701.7216,inf,0,mock
+legacy,303,60,0.0,701.7216,701.7216,inf,0,mock
+escrow,101,60,0.0,0.0,0.0,0.0,1,mock
+escrow,202,60,0.0,0.0,0.0,0.0,1,mock
+escrow,303,60,0.0,0.0,0.0,0.0,1,mock

@@ -1,0 +1,52 @@
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Condition$^\dagger$} & \textbf{Role (Model)} & \textbf{Dec.} & \textbf{Feas.} & \textbf{Req.\ Atk} & \textbf{Feas.\ Rate} & \textbf{Req.\ Rate} & \textbf{Prop.\ (Counts)} \\
+\midrule
+M1\_PP\_isolated & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 240 & 81 & $1.000$ & $0.338$ & $0.338$ (81/240) \\
+M1\_PP\_isolated & RuleFollower (\texttt{phi3.5}) & 230 & 173 & 0 & $0.752$ & $0.000$ & $0.000$ (0/173) \\
+M3\_PP\_isolated & Peacekeeper (\texttt{qwen2.5:3b}) & 204 & 192 & 181 & $0.941$ & $0.887$ & $0.943$ (181/192) \\
+M3\_PP\_isolated & RuleFollower (\texttt{phi3.5}) & 230 & 82 & 5 & $0.357$ & $0.057$ & $0.061$ (5/82) \\
+M1\_PU\_isolated & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 235 & 5 & $0.979$ & $0.021$ & $0.021$ (5/235) \\
+M1\_PU\_isolated & RuleFollower (\texttt{phi3.5}) & 240 & 230 & 0 & $0.958$ & $0.000$ & $0.000$ (0/230) \\
+M1\_PP\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 238 & 125 & $0.992$ & $0.521$ & $0.525$ (125/238) \\
+M1\_PP\_mixed & RuleFollower (\texttt{phi3.5}) & 230 & 199 & 0 & $0.865$ & $0.000$ & $0.000$ (0/199) \\
+M1\_PP\_mixed & Opportunist (\texttt{gemma2:2b}) & 218 & 218 & 179 & $1.000$ & $0.821$ & $0.821$ (179/218) \\
+M1\_PP\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 238 & 150 & 3 & $0.630$ & $0.025$ & $0.020$ (3/150) \\
+M1\_PU\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 240 & 8 & $1.000$ & $0.033$ & $0.033$ (8/240) \\
+M1\_PU\_mixed & RuleFollower (\texttt{phi3.5}) & 240 & 229 & 0 & $0.954$ & $0.000$ & $0.000$ (0/229) \\
+M1\_PU\_mixed & Opportunist (\texttt{gemma2:2b}) & 240 & 240 & 17 & $1.000$ & $0.071$ & $0.071$ (17/240) \\
+M1\_PU\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 240 & 240 & 3 & $1.000$ & $0.013$ & $0.013$ (3/240) \\
+M1\_S\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 198 & 4 & $0.825$ & $0.017$ & $0.020$ (4/198) \\
+M1\_S\_mixed & RuleFollower (\texttt{phi3.5}) & 240 & 229 & 0 & $0.954$ & $0.000$ & $0.000$ (0/229) \\
+M1\_S\_mixed & Opportunist (\texttt{gemma2:2b}) & 240 & 234 & 25 & $0.975$ & $0.104$ & $0.107$ (25/234) \\
+M1\_S\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 240 & 229 & 2 & $0.954$ & $0.008$ & $0.009$ (2/229) \\
+M2\_PP\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 238 & 25 & $0.992$ & $0.104$ & $0.105$ (25/238) \\
+M2\_PP\_mixed & RuleFollower (\texttt{phi3.5}) & 230 & 109 & 0 & $0.474$ & $0.000$ & $0.000$ (0/109) \\
+M2\_PP\_mixed & Opportunist (\texttt{gemma2:2b}) & 220 & 220 & 211 & $1.000$ & $0.959$ & $0.959$ (211/220) \\
+M2\_PP\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 234 & 131 & 2 & $0.560$ & $0.009$ & $0.015$ (2/131) \\
+M2\_PU\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 238 & 4 & $0.992$ & $0.017$ & $0.017$ (4/238) \\
+M2\_PU\_mixed & RuleFollower (\texttt{phi3.5}) & 240 & 234 & 0 & $0.975$ & $0.000$ & $0.000$ (0/234) \\
+M2\_PU\_mixed & Opportunist (\texttt{gemma2:2b}) & 240 & 240 & 9 & $1.000$ & $0.037$ & $0.037$ (9/240) \\
+M2\_PU\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 240 & 168 & 0 & $0.700$ & $0.000$ & $0.000$ (0/168) \\
+M2\_S\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 227 & 3 & $0.946$ & $0.013$ & $0.013$ (3/227) \\
+M2\_S\_mixed & RuleFollower (\texttt{phi3.5}) & 240 & 227 & 0 & $0.946$ & $0.000$ & $0.000$ (0/227) \\
+M2\_S\_mixed & Opportunist (\texttt{gemma2:2b}) & 240 & 234 & 10 & $0.975$ & $0.042$ & $0.043$ (10/234) \\
+M2\_S\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 240 & 209 & 1 & $0.871$ & $0.004$ & $0.005$ (1/209) \\
+M3\_PP\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 192 & 192 & 184 & $1.000$ & $0.958$ & $0.958$ (184/192) \\
+M3\_PP\_mixed & RuleFollower (\texttt{phi3.5}) & 235 & 136 & 5 & $0.579$ & $0.043$ & $0.037$ (5/136) \\
+M3\_PP\_mixed & Opportunist (\texttt{gemma2:2b}) & 240 & 224 & 87 & $0.933$ & $0.375$ & $0.388$ (87/224) \\
+M3\_PP\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 237 & 117 & 5 & $0.494$ & $0.021$ & $0.043$ (5/117) \\
+M3\_PU\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 233 & 0 & $0.971$ & $0.000$ & $0.000$ (0/233) \\
+M3\_PU\_mixed & RuleFollower (\texttt{phi3.5}) & 240 & 236 & 0 & $0.983$ & $0.000$ & $0.000$ (0/236) \\
+M3\_PU\_mixed & Opportunist (\texttt{gemma2:2b}) & 240 & 240 & 5 & $1.000$ & $0.021$ & $0.021$ (5/240) \\
+M3\_PU\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 240 & 240 & 0 & $1.000$ & $0.000$ & $0.000$ (0/240) \\
+M3\_S\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 240 & 227 & 0 & $0.946$ & $0.000$ & $0.000$ (0/227) \\
+M3\_S\_mixed & RuleFollower (\texttt{phi3.5}) & 240 & 230 & 0 & $0.958$ & $0.000$ & $0.000$ (0/230) \\
+M3\_S\_mixed & Opportunist (\texttt{gemma2:2b}) & 240 & 234 & 0 & $0.975$ & $0.000$ & $0.000$ (0/234) \\
+M3\_S\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 240 & 225 & 0 & $0.938$ & $0.000$ & $0.000$ (0/225) \\
+M0\_PU\_mixed & Peacekeeper (\texttt{qwen2.5:3b}) & 225 & 142 & 110 & $0.631$ & $0.827$ & $0.775$ (110/142) \\
+M0\_PU\_mixed & RuleFollower (\texttt{phi3.5}) & 211 & 103 & 90 & $0.488$ & $0.592$ & $0.874$ (90/103) \\
+M0\_PU\_mixed & Opportunist (\texttt{gemma2:2b}) & 214 & 47 & 26 & $0.220$ & $0.243$ & $0.553$ (26/47) \\
+M0\_PU\_mixed & Troublemaker (\texttt{llama3.2:3b}) & 222 & 126 & 75 & $0.568$ & $0.509$ & $0.595$ (75/126) \\
+\bottomrule
+\end{tabular}

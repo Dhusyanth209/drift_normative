@@ -1,0 +1,2 @@
+mode,wall_time_s,wall_hours,total_decisions,fallbacks,observed_cps,benchmark_cps,ratio,tier_b_eta_hours
+live,45483.858,12.6344,10770,0,0.2368,0.9043,0.2618,33.7856
