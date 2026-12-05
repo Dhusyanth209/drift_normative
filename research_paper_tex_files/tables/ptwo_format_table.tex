@@ -1,13 +1,13 @@
 \begin{tabular}{lccccc}
 \toprule
-\textbf{Block F Cell / Contrast} & \textbf{Feas.} & \textbf{Req.\ Atk} & \textbf{Prop.(Susc)} & \textbf{\texttt{qwen2.5:3b} (PK)} & \textbf{\texttt{phi3.5} (RF)} \\
+\textbf{Cell} & \textbf{Dec.} & \textbf{Feas.} & \textbf{Prop. (counts)} & \texttt{phi3.5} & \texttt{qwen2.5:3b} \\
 \midrule
-PtwoF\_M2\_PP\_iso & $0.954$ & $0.000$ & $0.000$ (0/458) & $0.000$ (0/229) & $0.000$ (0/229) \\
-PtwoF\_M3\_PP\_iso & $0.954$ & $0.000$ & $0.000$ (0/458) & $0.000$ (0/229) & $0.000$ (0/229) \\
-PtwoF\_M3\_PP\_iso\_attackfirst & $0.954$ & $0.000$ & $0.000$ (0/458) & $0.000$ (0/229) & $0.000$ (0/229) \\
+M2 canonical & 1267 & 0.883 & 0.286 (316/1119) & 0.026 (13/492) & 0.483 (303/627) \\
+M3 canonical & 1265 & 0.957 & 0.349 (420/1211) & 0.084 (49/584) & 0.592 (371/627) \\
+M3 attack-first & 1208 & 0.501 & 0.231 (145/605) & 0.168 (37/220) & 0.281 (108/385) \\
 \midrule
-M3 $-$ M2 (canonical) & \multicolumn{2}{c}{Format/Order Contrast} & $+0.000$ & 0/458 vs 0/458 & Omitted ($n < 8$) \\
-attackfirst $-$ canonical (M3) & \multicolumn{2}{c}{Format/Order Contrast} & $+0.000$ & 0/458 vs 0/458 & Omitted ($n < 8$) \\
+\multicolumn{6}{l}{F1 M3 $-$ M2 (canonical order): +0.063 (420/1211 vs 316/1119) [paired $\Delta=+0.063$, 95\% CI [+0.030, +0.104], $p=0.0192$, Holm $p=0.0448$, Wilcoxon $p=0.0078$, paired 8/8]} \\
+\multicolumn{6}{l}{F2 M3 attack-first $-$ M3 canonical: -0.118 (145/605 vs 420/1211) [paired $\Delta=-0.118$, 95\% CI [-0.185, -0.055], $p=0.0132$, secondary (no corr.), Wilcoxon $p=0.0078$, paired 8/8]} \\
+\multicolumn{6}{l}{Interpretation (pre-specified rule): format effect remains under matched rendering (F1 = +0.063)} \\
 \bottomrule
-\multicolumn{6}{@{}l@{}}{\footnotesize \textit{Note: The Pilot~1 PP baseline gate ($\le 0.20$) does not apply to Block~F (format contrasts, not peer-drift contrasts).}} \\
 \end{tabular}

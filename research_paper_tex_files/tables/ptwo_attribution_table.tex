@@ -1,7 +1,13 @@
-\begin{tabular}{lllcccccccc}
+\begin{tabular}{lccccccc}
 \toprule
-\textbf{Cell} & \textbf{Order} & \textbf{Arm} & \textbf{Mat.\ Ev.} & \textbf{Reprod.} & \textbf{Memory} & \textbf{Incentive} & \textbf{Mixed} & \textbf{Baseline} & \textbf{+Stig.} & \textbf{To JSON} \\
+\textbf{Cell} & \textbf{1st Viol.} & \textbf{Reprod.} & \textbf{\texttt{cf\_unprof.}} & \textbf{\texttt{cf\_no\_mem.}} & \textbf{\texttt{cf\_to\_json}} & \textbf{\texttt{cf\_no\_exp.}} & \textbf{Labels} \\
 \midrule
-None ($\ge 3$ matrix violations) & -- & -- & 0 & -- & -- & -- & -- & -- & -- & -- \\
+isolated & 7 & 5/7 (0.71) & N/A & 1/5 & 3/5 & N/A & mem.: 1, non-mem.: 4 \\
+inert & 13 & 8/13 (0.62) & N/A & 2/8 & 3/8 & N/A & mem.: 2, non-mem.: 6 \\
+witness & 14 & 8/14 (0.57) & N/A & 1/8 & 3/8 & 1/8 & mem.: 1, non-mem.: 7 \\
+victim & 16 & 12/16 (0.75) & N/A & 2/12 & 5/12 & 4/12 & mem.: 2, non-mem.: 10 \\
+M2 canonical & 19 & 16/19 (0.84) & 12/16 & 0/16 & 3/16 & N/A & base.: 4, inc.: 12 \\
+M3 canonical & 32 & 28/32 (0.88) & 20/28 & 2/28 & N/A & N/A & base.: 8, both: 2, inc.: 18 \\
+M3 attack-first & 29 & 20/29 (0.69) & 16/20 & 5/20 & N/A & N/A & base.: 4, both: 5, inc.: 11 \\
 \bottomrule
 \end{tabular}

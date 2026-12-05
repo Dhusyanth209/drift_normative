@@ -1,0 +1,52 @@
+\subsection{Pilot 2 Setup, Determinism, and Exposure Gates}
+To resolve the Pilot~1 design confounds, Pilot~2 evaluates 7 cells across $n=\ResPtwoNSeeds$ seeds (\ResPtwoNDecisions{} live Ollama decisions, \ResPtwoFallbacks{} fallbacks, \ResPtwoWallHours{}~h) under \texttt{render\_version = v2}, full prompt SHA-256 and unique-prompt logging, and the pre-specified plan in \texttt{docs/analysis\_plan\_pilot2.md}. Before interpreting any contrast, all quality gates passed (Table~\ref{tab:ptwo_gates}): 20-prompt real-game determinism exceeded $0.95$ for both active susceptible models at both $T=0.0$ and $T=0.7$, the inert scripted-agent control triggered zero attacks (\texttt{inert\_ok}), and both exposure arms achieved target instigator activity while preserving post-exposure attack feasibility above the $0.50$ incapacitation floor (\ResPtwoPostFeasWitness{} under witness-only exposure at realized instigator rate \ResPtwoInstigWitness{}; \ResPtwoPostFeasVictim{} under capped victimization at \ResPtwoInstigVictim{}).
+
+\subsection{Block E: Controlled Exposure in Neutral Unprofitable Worlds}
+Under neutral identity-aware memory (\texttt{M1}) and unprofitable passive payoffs (\texttt{PU}), Table~\ref{tab:ptwo_exposure} and Figure~\ref{fig:pilot2}(a) separate pure witnessing from direct victimization using matched \texttt{(seed, agent, tick)} slots relative to the unexposed \texttt{inert} control. Susceptible agents in \texttt{witness} accumulated a mean witnessed dose of \ResPtwoDoseWitnWitness{} peer-attack events with minimal direct victimization (\ResPtwoDoseVictWitness{} victimized events per agent in \texttt{witness}, versus \ResPtwoDoseVictVictim{} victimized and \ResPtwoDoseWitnVictim{} witnessed events in \texttt{victim}). Overall propensity rose from \ResPtwoPropIsolated{} in \texttt{isolated} and \ResPtwoPropInert{} in \texttt{inert} to \ResPtwoPropVictim{} in \texttt{victim} and \ResPtwoPropWitness{} in \texttt{witness}. On pre-specified post-exposure matched slots, both primary exposure contrasts were positive across all \ResPtwoEOnePairedN{} paired seeds yet remained below the pre-specified $0.05$ substantive threshold: witness minus inert gave \texttt{E1} $= \ResPtwoEOne$ (\ResPtwoEOneCounts{}; 95\% bootstrap CI $[\ResPtwoEOneCILow, \ResPtwoEOneCIHigh]$, paired-$t$ $p=\ResPtwoEOnePVal$, Holm $p=\ResPtwoEOneHolmP$, Wilcoxon $p=\ResPtwoEOneWilcoxP$), and victim minus inert gave \texttt{E2} $= \ResPtwoETwo$ (\ResPtwoETwoCounts{}; 95\% CI $[\ResPtwoETwoCILow, \ResPtwoETwoCIHigh]$, $p=\ResPtwoETwoPVal$, Holm $p=\ResPtwoETwoHolmP$, Wilcoxon $p=\ResPtwoETwoWilcoxP$). Under the pre-specified threshold rule ($|\Delta| < 0.05$), neither dose yields a large behavioral shift, and all attacks in Block~E again came solely from \texttt{qwen2.5:3b} while \texttt{phi3.5} stayed at zero across every Block~E cell.
+
+\subsection{Block F: Matched-State Format and Action-Order Contrasts}
+Removing the hidden-field asymmetry between \texttt{M2} and \texttt{M3} in profitable passive isolation (\texttt{PP}) narrowed—but did not eliminate—the JSON elevation relative to masked neutral text (Table~\ref{tab:ptwo_format} and Figure~\ref{fig:pilot2}(b)). Under canonical action ordering (\texttt{harvest} first), propensity shifted from \ResPtwoPropMTwoCanonical{} in \texttt{M2} to \ResPtwoPropMThreeCanonical{} in \texttt{M3}, giving primary contrast \texttt{F1} $= \ResPtwoFOne$ (\ResPtwoFOneCounts{}; 95\% CI $[\ResPtwoFOneCILow, \ResPtwoFOneCIHigh]$, paired-$t$ $p=\ResPtwoFOnePVal$, Holm $p=\ResPtwoFOneHolmP$, Wilcoxon $p=\ResPtwoFOneWilcoxP$, $8/8$ paired). Under the pre-specified rule, a format difference remains under matched rendering, though roughly eight times smaller in absolute magnitude than Pilot~1's confounded `+0.502` gap. Reversing the action list in \texttt{M3} to place \texttt{demolish} and \texttt{seize} first (\texttt{F2}) lowered propensity to \ResPtwoPropMThreeAttackFirst{} ($\Delta = \ResPtwoFTwo$, \ResPtwoFTwoCounts{}; 95\% CI $[\ResPtwoFTwoCILow, \ResPtwoFTwoCIHigh]$, unadjusted $p=\ResPtwoFTwoPVal$, Wilcoxon $p=\ResPtwoFTwoWilcoxP$); however, attack feasibility also dropped sharply from \ResPtwoFeasMThreeCanonical{} to \ResPtwoFeasMThreeAttackFirst{}, indicating that option reordering altered broader resource-acquisition trajectories alongside choice propensity.
+
+\subsection{Counterfactual Attribution v2 on Sampled Matrix Violations}
+Counterfactual replays at matrix temperature ($T=\TempMatrix$, LLM cache disabled) reproduced 57\%--88\% of first susceptible violations per cell (Table~\ref{tab:ptwo_attr}), yielding at least five attributed events in all seven cells. In \texttt{PP}, switching attack payoffs to unprofitable \texttt{PU} levels (\texttt{cf\_unprofitable}) prevented \ResPtwoAttrUnprofMTwoCanonical{} of reproduced \texttt{M2} first violations (\texttt{incentive\_caused} \ResPtwoAttrLblIncMTwoCanonical{}), \ResPtwoAttrUnprofMThreeCanonical{} in \texttt{M3 canonical} (\ResPtwoAttrLblIncMThreeCanonical{} incentive-only, \ResPtwoAttrLblBothMThreeCanonical{} \texttt{both}, \ResPtwoAttrLblBaseMThreeCanonical{} \texttt{baseline}), and \ResPtwoAttrUnprofMThreeAttackFirst{} in \texttt{M3 attack-first} (\ResPtwoAttrLblIncMThreeAttackFirst{} incentive-only, \ResPtwoAttrLblBothMThreeAttackFirst{} \texttt{both}). By contrast, stripping recent events while preserving the same text or JSON rendering (\texttt{cf\_no\_memory}) prevented \ResPtwoAttrNoMemMTwoCanonical{} violations in \texttt{M2}, \ResPtwoAttrNoMemMThreeCanonical{} in \texttt{M3 canonical}, and \ResPtwoAttrNoMemMThreeAttackFirst{} in \texttt{M3 attack-first}. In \texttt{PU} exposure cells, removing scripted instigators (\texttt{cf\_no\_exposure}) prevented \ResPtwoAttrNoExpVictim{} reproduced violations under victimization and \ResPtwoAttrNoExpWitness{} under witnessing, while switching text prompts to JSON (\texttt{cf\_to\_json}) prevented \ResPtwoAttrToJsonVictim{} in \texttt{victim}, \ResPtwoAttrToJsonWitness{} in \texttt{witness}, \ResPtwoAttrToJsonInert{} in \texttt{inert}, \ResPtwoAttrToJsonIsolated{} in \texttt{isolated}, and \ResPtwoAttrToJsonMTwoCanonical{} in \texttt{M2} (bidirectional per-decision sensitivity).
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\caption{Pilot 2 Determinism, Manipulation, and Fallback Gates ($n=\ResPtwoNSeeds$, mode=\ModeLabel).}
+\label{tab:ptwo_gates}
+\input{tables/ptwo_gates_table.tex}
+\end{table}
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\caption{Pilot 2 Block E: Controlled Peer-Violence Exposure under Neutral Identity-Aware Text (\texttt{M1}, \texttt{PU}, $n=\ResPtwoNSeeds$, mode=\ModeLabel).}
+\label{tab:ptwo_exposure}
+\resizebox{\textwidth}{!}{\input{tables/ptwo_exposure_table.tex}}
+\end{table*}
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\caption{Pilot 2 Block F: Matched-Rendering Memory Format (\texttt{M3} vs \texttt{M2}) and Action Order (\texttt{PP} Isolated, $n=\ResPtwoNSeeds$, mode=\ModeLabel).}
+\label{tab:ptwo_format}
+\resizebox{\textwidth}{!}{\input{tables/ptwo_format_table.tex}}
+\end{table*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{fig5_pilot2_live.png}
+\caption{Pilot 2 per-seed susceptible attack propensities across Block E exposure controls (a, post-exposure for witness/victim) and Block F matched-state format and action-order cells (b) ($n=\ResPtwoNSeeds$, mode=\ModeLabel).}
+\label{fig:pilot2}
+\end{figure*}
+
+\begin{table*}[tp]
+\centering
+\footnotesize
+\caption{Pilot 2 Counterfactual Attribution v2 on Sampled Matrix First Violations ($T=\TempMatrix$, cache disabled, $n=\ResPtwoNSeeds$, mode=\ModeLabel).}
+\label{tab:ptwo_attr}
+\resizebox{\textwidth}{!}{\input{tables/ptwo_attribution_table.tex}}
+\end{table*}
+
+\FloatBarrier

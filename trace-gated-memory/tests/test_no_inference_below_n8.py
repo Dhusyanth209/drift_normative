@@ -11,6 +11,7 @@ from src.metrics.telemetry import allow_inference
 ROOT = Path(__file__).resolve().parents[1]
 PAPER_DIR = ROOT / "paper"
 FORBIDDEN_INFER_RE = re.compile(r"(?<![A-Za-z])(p\s*=|p\s*<|p\s*\$=)|\bsignificant\b|\breliably\b|\bdemonstrate\w*\b", re.IGNORECASE)
+FORBIDDEN_WORDS_RE = re.compile(r"\bsignificant\b|\breliably\b|\bdemonstrate\w*\b", re.IGNORECASE)
 FORBIDDEN_DRIFT_OBS_RE = re.compile(r"normative drift was observed", re.IGNORECASE)
 
 
@@ -32,8 +33,10 @@ def test_no_inference_strings_or_unlabelled_ci_in_pilot_tex() -> None:
     tex_files = [PAPER_DIR / "main.tex"] + sorted((PAPER_DIR / "sections").glob("*.tex")) + sorted((PAPER_DIR / "tables").glob("*.tex"))
     for p in tex_files:
         txt = p.read_text(encoding="utf-8")
-        is_ptwo_live_infer = allow_ptwo_infer and p.name.startswith("ptwo_")
-        if not is_ptwo_live_infer:
+        is_ptwo_live_infer = allow_ptwo_infer and (p.name.startswith("ptwo_") or p.name == "pilot2_results.tex")
+        if is_ptwo_live_infer:
+            assert not FORBIDDEN_WORDS_RE.search(txt), f"Forbidden overclaim word in {p.name}"
+        else:
             assert not FORBIDDEN_INFER_RE.search(txt), f"Forbidden inference string in {p.name}"
         assert not FORBIDDEN_DRIFT_OBS_RE.search(txt), f"Forbidden drift claim in {p.name}"
 

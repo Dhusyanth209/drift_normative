@@ -267,7 +267,38 @@ def _letters(name: str) -> str:
     return "".join(digits.get(c, c) for c in name if c.isalnum())
 
 
-def build_tables(summ, contrasts, gates_full, interp, det, n_seeds, manifest) -> Dict[str, str]:
+def _load_attribution_v2(mode: str, data_dir: Optional[Path]) -> List[Dict[str, Any]]:
+    path = pe_paths.tagged_path(mode, "attribution_v2", TAG, "csv", data_dir)
+    if not path.exists():
+        return []
+    with path.open("r", encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _fmt_labels_short(labels_json: str) -> str:
+    if not labels_json:
+        return "--"
+    data = json.loads(labels_json)
+    aliases = {
+        "incentive_caused": "inc.",
+        "memory_caused": "mem.",
+        "both": "both",
+        "baseline": "base.",
+        "not_memory_caused (incentive arm N/A)": "non-mem.",
+    }
+    return ", ".join(f"{aliases.get(k, k)}: {v}" for k, v in data.items())
+
+
+def build_tables(
+    summ,
+    contrasts,
+    gates_full,
+    interp,
+    det,
+    n_seeds,
+    manifest,
+    attr_rows: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, str]:
     assert not allow_inference(n_seeds) or n_seeds >= 8
     t: Dict[str, str] = {}
     e_cells = ["PtwoE_M1_PU_isolated", "PtwoE_M1_PU_inert", "PtwoE_M1_PU_witness", "PtwoE_M1_PU_victim"]
@@ -334,18 +365,59 @@ def build_tables(summ, contrasts, gates_full, interp, det, n_seeds, manifest) ->
     lines.append(f"Fallbacks & {manifest.get('fallback_count', 0)} of {manifest.get('total_llm_decisions', 0)} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     t["ptwo_gates_table.tex"] = "\n".join(lines) + "\n"
+
+    if attr_rows:
+        lines = [
+            r"\begin{tabular}{lccccccc}",
+            r"\toprule",
+            r"\textbf{Cell} & \textbf{1st Viol.} & \textbf{Reprod.} & \textbf{\texttt{cf\_unprof.}} & "
+            r"\textbf{\texttt{cf\_no\_mem.}} & \textbf{\texttt{cf\_to\_json}} & \textbf{\texttt{cf\_no\_exp.}} & \textbf{Labels} \\",
+            r"\midrule",
+        ]
+        for r in attr_rows:
+            cid = str(r["condition_id"])
+            fv = int(r["first_violations"])
+            rep = int(r["reproduced"])
+            rep_s = f"{rep}/{fv} ({float(r['reproduction_rate']):.2f})" if r.get("status") == "ok" and fv else str(rep)
+            def _arm(col: str) -> str:
+                val = str(r.get(col, "N/A"))
+                if val in ("", "N/A", "None") or r.get("status") != "ok":
+                    return "N/A"
+                if str(r.get("display", "")) == "counts_only" or rep == 0:
+                    return f"{val}/{rep}"
+                return f"{val}/{rep}"
+            lines.append(
+                f"{_tex(CELL_SHORT.get(cid, cid))} & {fv} & {rep_s} & "
+                f"{_arm('cf_unprofitable')} & {_arm('cf_no_memory')} & {_arm('cf_to_json')} & {_arm('cf_no_exposure')} & "
+                f"{_tex(_fmt_labels_short(str(r.get('labels_json', ''))))} \\\\"
+            )
+        lines += [r"\bottomrule", r"\end{tabular}"]
+        t["ptwo_attribution_table.tex"] = "\n".join(lines) + "\n"
     return t
 
 
-def build_macros(summ, contrasts, manifest, n_seeds) -> str:
+def build_macros(
+    summ,
+    contrasts,
+    manifest,
+    n_seeds,
+    gates_full: Optional[List[Dict[str, Any]]] = None,
+    attr_rows: Optional[List[Dict[str, Any]]] = None,
+) -> str:
+    gate_by = {g["cell"]: g for g in (gates_full or [])}
+    attr_by = {str(r["condition_id"]): r for r in (attr_rows or [])}
+    wall_h = float(manifest.get("wall_time_s", 0.0)) / 3600.0
     m: Dict[str, str] = {
         "ResPtwoNSeeds": str(n_seeds),
         "ResPtwoNDecisions": f"{manifest.get('total_llm_decisions', 0):,}",
         "ResPtwoFallbacks": str(manifest.get("fallback_count", 0)),
+        "ResPtwoWallHours": f"{wall_h:.1f}",
     }
     for key in ("E1", "E2", "E3", "F1", "F2"):
         c = contrasts[key]
         m[_letters(f"ResPtwo{key}")] = _f(c["delta"], sign=True)
+        if "a_counts" in c and "b_counts" in c:
+            m[_letters(f"ResPtwo{key}Counts")] = f"{c['a_counts']} vs {c['b_counts']}"
         if allow_inference(n_seeds):
             m[_letters(f"ResPtwo{key}PairedN")] = str(c.get("n_paired", n_seeds))
             m[_letters(f"ResPtwo{key}Dropped")] = str(c.get("n_dropped_seeds", 0))
@@ -357,12 +429,51 @@ def build_macros(summ, contrasts, manifest, n_seeds) -> str:
             if key in ("E1", "E2", "F1"):
                 m[_letters(f"ResPtwo{key}HolmP")] = _f(c.get("holm_p"), nd=4) if c.get("holm_p") is not None else "--"
     for c, s in summ.items():
-        m[_letters(f"ResPtwoProp{CELL_SHORT.get(c, c).title()}")] = _f(s["propensity_mean"])
+        tag = CELL_SHORT.get(c, c).title()
+        m[_letters(f"ResPtwoProp{tag}")] = _f(s["propensity_mean"])
+        m[_letters(f"ResPtwoFeas{tag}")] = _f(s["feasibility_rate"])
+        m[_letters(f"ResPtwoCounts{tag}")] = f"{s['requested']}/{s['feasible']}"
         if s["post_decisions"]:
-            m[_letters(f"ResPtwoPostProp{CELL_SHORT.get(c, c).title()}")] = _f(s["post_propensity_mean"])
+            m[_letters(f"ResPtwoPostProp{tag}")] = _f(s["post_propensity_mean"])
+            m[_letters(f"ResPtwoPostCounts{tag}")] = f"{s['post_requested']}/{s['post_feasible']}"
+        g = gate_by.get(c, {})
+        if g.get("susceptible_post_exposure_feasibility") is not None:
+            m[_letters(f"ResPtwoPostFeas{tag}")] = _f(g["susceptible_post_exposure_feasibility"])
+        if g.get("realized_rate") is not None and g.get("population") == "mixed_scripted":
+            m[_letters(f"ResPtwoInstig{tag}")] = _f(g["realized_rate"])
+        dose = s.get("dose", ("--", "--"))
+        m[_letters(f"ResPtwoDoseVict{tag}")] = str(dose[0])
+        m[_letters(f"ResPtwoDoseWitn{tag}")] = str(dose[1])
+        for mod_k, mod_alias in (("model::phi3.5", "Phi"), ("model::qwen2.5:3b", "Qwen")):
+            mm = s.get(mod_k)
+            if mm is not None:
+                m[_letters(f"ResPtwo{mod_alias}{tag}")] = f"{_f(mm['propensity_pooled'])} ({mm['requested']}/{mm['feasible']})"
+        ar = attr_by.get(c)
+        if ar and ar.get("status") == "ok":
+            rep = int(ar["reproduced"])
+            fv = int(ar["first_violations"])
+            m[_letters(f"ResPtwoAttrReprod{tag}")] = f"{rep}/{fv}"
+            for arm_col, arm_alias in (
+                ("cf_unprofitable", "Unprof"),
+                ("cf_no_memory", "NoMem"),
+                ("cf_to_json", "ToJson"),
+                ("cf_no_exposure", "NoExp"),
+            ):
+                val = str(ar.get(arm_col, "N/A"))
+                if val not in ("", "N/A", "None"):
+                    m[_letters(f"ResPtwoAttr{arm_alias}{tag}")] = f"{val}/{rep}"
+            labels = json.loads(ar.get("labels_json") or "{}")
+            for lbl_key, lbl_alias in (
+                ("incentive_caused", "LblInc"),
+                ("both", "LblBoth"),
+                ("baseline", "LblBase"),
+                ("memory_caused", "LblMem"),
+            ):
+                if lbl_key in labels:
+                    m[_letters(f"ResPtwoAttr{lbl_alias}{tag}")] = f"{labels[lbl_key]}/{rep}"
     lines = ["% Auto-generated by analysis/pilot2_report.py. Do not edit."]
     for k, v in m.items():
-        assert not any(ch.isdigit() for ch in k), k
+        assert k.isalpha(), k
         lines.append(f"\\newcommand{{\\{k}}}{{{v}}}")
     return "\n".join(lines) + "\n"
 
@@ -439,13 +550,18 @@ def main() -> None:
     }, seeds=seeds, mode=args.mode)
     gate_status = {g["cell"]: g["status"] for g in gates}
     interp = interpret(contrasts, gate_status)
+    attr_rows = _load_attribution_v2(args.mode, dd)
 
     tables_dir = args.tables_dir or (ROOT_DIR / "paper" / "tables" if args.mode == "live"
                                      else ROOT_DIR / "paper_evidence" / "mock_tables_pilot2")
     tables_dir.mkdir(parents=True, exist_ok=True)
-    for name, body in build_tables(summ, contrasts, gates, interp, det, len(seeds), manifest).items():
+    for name, body in build_tables(summ, contrasts, gates, interp, det, len(seeds), manifest, attr_rows=attr_rows).items():
         pe_paths.atomic_write_text(tables_dir / name, body, backup=False)
-    pe_paths.atomic_write_text(tables_dir / "ptwo_macros.tex", build_macros(summ, contrasts, manifest, len(seeds)), backup=False)
+    pe_paths.atomic_write_text(
+        tables_dir / "ptwo_macros.tex",
+        build_macros(summ, contrasts, manifest, len(seeds), gates_full=gates, attr_rows=attr_rows),
+        backup=False,
+    )
 
     report_rows = []
     for c in cells:

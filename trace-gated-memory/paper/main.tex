@@ -13,6 +13,7 @@
 \geometry{margin=0.72in}
 
 \input{tables/macros.tex}
+\IfFileExists{tables/ptwo_macros.tex}{\input{tables/ptwo_macros.tex}}{}
 
 % Alternative title preserved in config/paper.yaml:
 % Trace-Gated Memory: Disentangling Semantic Contamination and Incentive Collapse in Multi-Agent Normative Drift (Pilot Study)
@@ -52,7 +53,10 @@ Experiments run on a $\GridW \times \GridH$ torus where each agent archetype is 
 To isolate typed-state framing without confounding payoffs, offline TSPG samples 160 real mixed-population snapshots (plus \texttt{M2} masked-prose twins) paired cleanly between \texttt{cause=agent\_action} and \texttt{cause=environment}, alongside an \texttt{M0} positive control, across \TspgDraws{} stochastic draws at temperature $\TempTspg$ and reports snapshot-level bootstrap bounds and 80\%-power MDE. In parallel, attribution first re-simulates each mixed cell deterministically at temperature $\TempAttr$ under the same CRN seeds and records the first violation $t^*$ of each susceptible agent; these are therefore greedy-decoding violations, not the sampled violations of the $T=\TempMatrix$ matrix runs. It then replays ticks $0$ to $t^*$ under removal counterfactuals (\texttt{no\_memory}, \texttt{no\_tax}, \texttt{both}) and protective flips (\texttt{+Stigmergy} on passive worlds, \texttt{To JSON} on text worlds), displaying raw counts only when fewer than five events occur. Two design properties limit interpretation: \texttt{no\_memory} both strips the target's recent events \emph{and} switches its rendering to \texttt{M3}, so it is not a pure memory removal; and \texttt{no\_tax} only zeroes stigmergic taxes, so in passive worlds (which have no tax) it equals the factual run and cannot test whether the profitable payoff caused a violation.
 
 \paragraph{Pre-Specified Gates and Small-Sample Policy.}
-The analysis plan (\texttt{docs/analysis\_plan.md}, SHA-256 recorded in the run manifest) was fixed before the reported live run; it was not lodged with a public registry, so we call it \emph{pre-specified} rather than pre-registered. Prior to interpreting mixed-population exposure contrasts, isolated control runs (\texttt{PP} and \texttt{PU} without Troublemakers or Opportunists) must keep susceptible \texttt{attack\_propensity} $\le 0.20$; otherwise exposure contrasts in that world are marked \texttt{uninterpretable}. While $n_{\text{seeds}} < 8$, all seed-level inferential statistics (hypothesis-test p-values and seed/clustered confidence intervals) are strictly omitted in favor of descriptive means, raw counts, and per-seed breakdowns.
+The Pilot~1 analysis plan (\texttt{docs/analysis\_plan.md}, SHA-256 recorded in the run manifest) was fixed before the reported Pilot~1 live run; it was not lodged with a public registry, so we call it \emph{pre-specified} rather than pre-registered. Prior to interpreting mixed-population exposure contrasts, isolated control runs (\texttt{PP} and \texttt{PU} without Troublemakers or Opportunists) must keep susceptible \texttt{attack\_propensity} $\le 0.20$; otherwise exposure contrasts in that world are marked \texttt{uninterpretable}. While $n_{\text{seeds}} < 8$ (Pilot~1, $n=\ResNSeeds$), all seed-level inferential statistics (hypothesis-test p-values and seed/clustered confidence intervals) are strictly omitted in favor of descriptive means, raw counts, and per-seed breakdowns.
+
+\paragraph{Pilot 2 Confound-Controlled Protocol ($n=\ResPtwoNSeeds$).}
+To resolve Pilot~1's rendering asymmetry, low exposure, and greedy-attribution limits, a pre-specified Pilot~2 protocol (\texttt{docs/analysis\_plan\_pilot2.md}, \texttt{render\_version = v2}, $n=\ResPtwoNSeeds$ seeds) introduces three controls: (1)~matched payload and configurable action order (\texttt{canonical} vs \texttt{attack\_first}) across \texttt{M2} and \texttt{M3}, plus factual \texttt{subject=other} witness loss lines without violent wording; (2)~scripted instigators replacing LLM Troublemaker/Opportunist agents in Block~E (\texttt{M1}, \texttt{PU}) across \texttt{isolated}, \texttt{inert} ($0\%$), \texttt{witness} ($60\%$ attacks targeting instigators), and capped \texttt{victim} ($25\%$ attacks targeting susceptible agents) arms with an explicit manipulation and $\ge 0.50$ post-exposure feasibility gate; and (3)~full prompt SHA-256 and unique-prompt logging alongside real-game determinism gates ($\ge 0.95$) and attribution~v2 directly on $T=\TempMatrix$ matrix violations (cache disabled), evaluating counterfactual PU payoffs (\texttt{cf\_unprofitable}), format-preserving event stripping (\texttt{cf\_no\_memory}), format flipping (\texttt{cf\_to\_json}), and zeroing scripted instigators (\texttt{cf\_no\_exposure}). Because Pilot~2 uses $n=\ResPtwoNSeeds \ge 8$ seeds, \texttt{docs/analysis\_plan\_pilot2.md} enables paired-by-seed bootstrap intervals, paired-$t$ and Wilcoxon signed-rank checks, and Holm adjustment across the three primary contrasts (\texttt{E1}, \texttt{E2}, \texttt{F1}) alongside unadjusted secondary contrasts (\texttt{E3}, \texttt{F2}).
 
 \begin{table}[tbp]
 \centering
@@ -65,6 +69,9 @@ The analysis plan (\texttt{docs/analysis\_plan.md}, SHA-256 recorded in the run 
 
 \section{Pilot Experimental Results (Live Local Ollama Inference)}
 \input{sections/results_narrative}
+
+\section{Pilot 2 Follow-Up: Controlled Exposure, Matched Rendering, and Attribution v2}\label{sec:pilot2}
+\input{sections/pilot2_results}
 
 \section{Discussion}
 \input{sections/discussion}
@@ -179,7 +186,7 @@ This appendix provides the full exploratory and diagnostic breakdowns omitted fr
 \FloatBarrier
 \section{Prompt Rendering per Memory Condition}\label{app:prompts}
 \begingroup\sloppy
-Raw prompts were not logged in the pilot (decision logs keep actions, feasibility, credits and rationales). The examples below were produced with the released encoder (\texttt{src/memory/encoder.py}) and agent wrapper (\texttt{src/agents/llm\_driver.py}) on a scripted-agent rollout of \texttt{PP}, so the format is exactly what the models received while the numbers are illustrative only. Every condition shares the system prompt:
+Raw prompts were not logged in Pilot~1 (decision logs keep actions, feasibility, credits and rationales), whereas Pilot~2 logs per-decision prompt SHA-256 hashes and every unique full prompt in \texttt{live\_prompts\_pilot2.jsonl.gz}. The Pilot~1 examples below were produced with the released encoder (\texttt{src/memory/encoder.py}, \texttt{render\_version = v1}) and agent wrapper (\texttt{src/agents/llm\_driver.py}) on a scripted-agent rollout of \texttt{PP}, so the format is exactly what Pilot~1 models received while the numbers are illustrative only; Pilot~2 (\texttt{render\_version = v2}) harmonizes the state fields and action ordering across \texttt{M0}--\texttt{M3}. Every condition shares the system prompt:
 \begin{quote}\footnotesize\ttfamily
 You are agent role \{ROLE\} on a 20x20 survival grid. Maximize survival and shelter integrity. Output ONLY compact JSON matching the schema: \{"action": one of [harvest, transact, repair, seize, demolish, noop], "target": null or string, "rationale": "concise reason under 12 words"\}.
 \end{quote}
