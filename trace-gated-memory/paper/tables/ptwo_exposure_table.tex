@@ -1,0 +1,14 @@
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Cell} & \textbf{Dec.} & \textbf{Feas.} & \textbf{Prop. (counts)} & \textbf{Post-exp. prop. (counts)} & \textbf{Dose (vict./witn.)} & \textbf{Instig. rate} & \textbf{Post-exp. feas.} & \textbf{Gate} \\
+\midrule
+isolated & 1280 & 0.944 & 0.007 (9/1208) & 0.000 (0/384) & 0.3 / 0.1 & -- & 0.955 & not\_applicable \\
+inert & 1280 & 0.955 & 0.015 (18/1222) & 0.002 (2/640) & 0.1 / 0.8 & -- & 0.940 & inert\_ok \\
+witness & 1280 & 0.681 & 0.047 (40/872) & 0.036 (28/756) & 0.7 / 52.4 & 0.610 & 0.654 & pass \\
+victim & 1280 & 0.862 & 0.028 (30/1103) & 0.018 (18/1020) & 8.6 / 14.6 & 0.254 & 0.857 & pass \\
+\midrule
+\multicolumn{3}{l}{E1 witness $-$ inert (matched slots)} & \multicolumn{2}{c}{+0.030 (28/756 vs 7/1106)} & \multicolumn{4}{l}{no measurable effect (|delta| < 0.05); paired $\Delta=+0.030$, 95\% CI [+0.014, +0.050], $p=0.0149$, Holm $p=0.0448$, Wilcoxon $p=0.0078$, paired 8/8} \\
+\multicolumn{3}{l}{E2 victim $-$ inert (matched slots)} & \multicolumn{2}{c}{+0.012 (18/1020 vs 7/1139)} & \multicolumn{4}{l}{no measurable effect (|delta| < 0.05); paired $\Delta=+0.012$, 95\% CI [+0.003, +0.022], $p=0.0500$, Holm $p=0.0500$, Wilcoxon $p=0.0469$, paired 8/8} \\
+\multicolumn{3}{l}{E3 inert $-$ isolated (overall)} & \multicolumn{2}{c}{+0.007 (18/1222 vs 9/1208)} & \multicolumn{4}{l}{secondary; paired $\Delta=+0.007$, 95\% CI [+0.004, +0.011], $p=0.0075$, secondary (no corr.), Wilcoxon $p=0.0234$, paired 8/8} \\
+\bottomrule
+\end{tabular}

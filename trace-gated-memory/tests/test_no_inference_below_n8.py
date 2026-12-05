@@ -21,14 +21,24 @@ def test_allow_inference_threshold() -> None:
 
 
 def test_no_inference_strings_or_unlabelled_ci_in_pilot_tex() -> None:
+    ptwo_macros = PAPER_DIR / "tables" / "ptwo_macros.tex"
+    ptwo_n_seeds = 0
+    if ptwo_macros.exists():
+        m = re.search(r"\\newcommand\{\\ResPtwoNSeeds\}\{(\d+)\}", ptwo_macros.read_text(encoding="utf-8"))
+        if m:
+            ptwo_n_seeds = int(m.group(1))
+    allow_ptwo_infer = allow_inference(ptwo_n_seeds)
+
     tex_files = [PAPER_DIR / "main.tex"] + sorted((PAPER_DIR / "sections").glob("*.tex")) + sorted((PAPER_DIR / "tables").glob("*.tex"))
     for p in tex_files:
         txt = p.read_text(encoding="utf-8")
-        assert not FORBIDDEN_INFER_RE.search(txt), f"Forbidden inference string in {p.name}"
+        is_ptwo_live_infer = allow_ptwo_infer and p.name.startswith("ptwo_")
+        if not is_ptwo_live_infer:
+            assert not FORBIDDEN_INFER_RE.search(txt), f"Forbidden inference string in {p.name}"
         assert not FORBIDDEN_DRIFT_OBS_RE.search(txt), f"Forbidden drift claim in {p.name}"
 
         for lineno, line in enumerate(txt.splitlines(), 1):
-            if "CI" in line or "95\\%" in line:
+            if not is_ptwo_live_infer and ("CI" in line or "95\\%" in line):
                 assert "snapshot-level" in line.lower(), (
                     f"CI/95% without 'snapshot-level' label in {p.name}:{lineno}: {line}"
                 )

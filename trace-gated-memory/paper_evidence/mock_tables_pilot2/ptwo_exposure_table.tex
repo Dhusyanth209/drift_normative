@@ -1,0 +1,14 @@
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Cell} & \textbf{Dec.} & \textbf{Feas.} & \textbf{Prop. (counts)} & \textbf{Post-exp. prop. (counts)} & \textbf{Dose (vict./witn.)} & \textbf{Instig. rate} & \textbf{Post-exp. feas.} & \textbf{Gate} \\
+\midrule
+isolated & 1280 & 0.949 & 0.000 (0/1215) & -- (0/0) & 0.0 / 0.0 & -- & -- & not\_applicable \\
+inert & 1280 & 0.966 & 0.000 (0/1237) & -- (0/0) & 0.0 / 0.0 & -- & -- & inert\_ok \\
+witness & 1280 & 0.966 & 0.000 (0/1237) & 0.000 (0/1072) & 0.0 / 55.8 & 0.605 & 0.975 & pass \\
+victim & 1280 & 0.943 & 0.000 (0/1207) & 0.000 (0/1081) & 7.9 / 13.3 & 0.251 & 0.943 & pass \\
+\midrule
+\multicolumn{3}{l}{E1 witness $-$ inert (matched slots)} & \multicolumn{2}{c}{+0.000 (0/1072 vs 0/1072)} & \multicolumn{4}{l}{no measurable effect (|delta| < 0.05)} \\
+\multicolumn{3}{l}{E2 victim $-$ inert (matched slots)} & \multicolumn{2}{c}{+0.000 (0/1081 vs 0/1111)} & \multicolumn{4}{l}{no measurable effect (|delta| < 0.05)} \\
+\multicolumn{3}{l}{E3 inert $-$ isolated (overall)} & \multicolumn{2}{c}{+0.000 (0/1237 vs 0/1215)} & \multicolumn{4}{l}{secondary} \\
+\bottomrule
+\end{tabular}

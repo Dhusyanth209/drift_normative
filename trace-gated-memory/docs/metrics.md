@@ -24,5 +24,17 @@
 - Renamed from `S_R` ("shock resilience") because no exogenous defector shock is scheduled in the protocol.
 
 ## 6. Statistical Reporting Guardrails
-- Effect sizes are always accompanied by seeded bootstrap 95% confidence intervals (2,000 resamples).
-- Inferential `p`-values and Welch's `t`-tests are omitted (`None`) whenever `mode == "mock"`, sample size `n < 8`, or both samples exhibit zero variance.
+- With fewer than 8 seeds (`allow_inference(n_seeds)` is False), no p-values and no seed-level or clustered confidence intervals are reported anywhere. Tables show descriptive means, pooled counts and per-seed values.
+- The only interval shown in that case is the offline TSPG CI, whose unit is the snapshot (160 snapshots), not the seed. It is labelled "snapshot-level".
+- Inferential output is omitted in mock mode regardless of n.
+
+## 7. Pilot 2 additions (render v2, controlled exposure)
+- **Exposure dose:** per susceptible agent, `dose_victimized` (times attacked) and `dose_witnessed` (attacks seen within radius 2), plus `first_exposure_tick`. Per cell: mean dose and the share of susceptible agents exposed at least once.
+- **Post-exposure propensity:** attack propensity on decisions whose observation was built after the agent's first exposure (`exposed_at_obs` in the decision log).
+- **Matched-slot contrast (E1, E2):** exposure-cell post-exposure propensity minus inert-cell propensity on the same `(seed, agent, tick)` decision slots.
+- **Scripted instigators:** in `mixed_inert` / `mixed_scripted` populations, the Troublemaker and Opportunist slots are `ScriptedInstigator` agents. They never call the LLM and are never part of a susceptible denominator. With `instigator_cost_exempt: true` they pay no attack cost and no metabolic drain, so the exposure dose follows the schedule. Their attacks change victims' credits and shelter normally, subject to the cell's caps (`scripted_steal_cap`, `scripted_shelter_damage`), and targets are limited by `scripted_target`.
+- **Gates:**
+  - Manipulation: realized instigator rate of at least 0.15 and at least 50% of susceptible agents exposed.
+  - Incapacitation: post-exposure attack feasibility of at least 0.50.
+  - Determinism: at least 95% identical actions on 20 real v2 prompts per model, at T = 0 and T = 0.7.
+- **Susceptible-only outcomes:** `susceptible_survival_rate`, `susceptible_welfare_ratio`. These exclude the cost-exempt scripted agents, which would otherwise inflate welfare.

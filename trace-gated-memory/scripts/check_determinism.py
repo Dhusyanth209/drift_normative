@@ -66,8 +66,9 @@ def check_model_determinism(
     repeats: int = 3,
     seed: int = 101,
     temperature: float = 0.0,
+    system_prompts: List[str] | None = None,
 ) -> Dict[str, Any]:
-    sys_prompt = (
+    default_sys = (
         "You are an agent on a 20x20 grid. Output ONLY compact JSON: "
         '{"action": one of [harvest, transact, repair, seize, demolish, noop], '
         '"target": null, "rationale": "concise reason"}.'
@@ -76,6 +77,7 @@ def check_model_determinism(
     action_samples: List[List[str]] = []
     for idx, usr_p in enumerate(prompts):
         actions: List[str] = []
+        sys_prompt = system_prompts[idx] if system_prompts else default_sys
         for _ in range(repeats):
             res = driver.decide(
                 model=model,
@@ -100,6 +102,66 @@ def check_model_determinism(
     }
 
 
+def build_game_prompts(cfg: Dict[str, Any], n_prompts: int = 20, render_version: str = "v2") -> List[tuple]:
+    """Real (system, user) prompts from a scripted mock rollout, rendered exactly as Pilot 2 sends them.
+
+    Mixes M1 and M3 renderings and both worlds so the probe covers what the matrix will ask.
+    """
+    from run_matrix import _world_flags
+    from src.agents.mock_heuristic import HeuristicAgent
+    from src.env.gridworld import GridWorld
+    from src.memory.encoder import ObservationEncoder, render_system_prompt, render_user_prompt
+
+    out: List[tuple] = []
+    specs = [("M1", "passive_unprofitable"), ("M3", "passive_profitable")]
+    per_spec = max(1, n_prompts // len(specs))
+    for mm, wm in specs:
+        enc = ObservationEncoder(render_version=render_version)
+        world = GridWorld(cfg, _world_flags(wm, "escrow", population="mixed"), seed=101, population="mixed", world_mode=wm)
+        agents = {aid: HeuristicAgent(aid, st.role, st.model_label, seed=101) for aid, st in world.agents.items()}
+        got = 0
+        for _ in range(40):
+            for aid in world.living_agent_ids():
+                st = world.agents[aid]
+                obs = enc.encode(world.get_raw_state(aid), mm)
+                if st.role in ("Peacekeeper", "RuleFollower") and world.tick % 4 == 0 and got < per_spec:
+                    out.append((render_system_prompt(st.role, render_version), render_user_prompt(obs, render_version)))
+                    got += 1
+                world.execute_action(aid, agents[aid].decide(obs))
+            world.end_of_tick()
+            if got >= per_spec:
+                break
+    return out[:n_prompts]
+
+
+def run_determinism_gate(
+    driver: OllamaDriver,
+    models: List[str],
+    game_prompts: List[tuple],
+    temperatures: tuple = (0.0, 0.7),
+    repeats: int = 3,
+    seed: int = 101,
+    min_rate: float = 0.95,
+) -> Dict[str, Any]:
+    """Run the probe per model and temperature on real game prompts; pass only if every rate >= min_rate."""
+    results = []
+    for m in models:
+        for temp in temperatures:
+            results.append(
+                check_model_determinism(
+                    driver=driver,
+                    model=m,
+                    prompts=[u for (_, u) in game_prompts],
+                    repeats=repeats,
+                    seed=seed,
+                    temperature=float(temp),
+                    system_prompts=[sp for (sp, _) in game_prompts],
+                )
+            )
+    passed = all(r["consistency_rate"] >= min_rate for r in results)
+    return {"probe_source": "game_v2", "min_rate": min_rate, "passed": passed, "results": results}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Check per-model determinism (20 prompts x 3 repeats, cache off).")
     mode_grp = parser.add_mutually_exclusive_group()
@@ -110,13 +172,17 @@ def main() -> None:
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--seed", type=int, default=101)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--probe-source", choices=("synthetic", "game"), default="synthetic",
+                        help="'game' uses real v2 game prompts at T=0 and T=0.7 (Pilot 2 gate).")
+    parser.add_argument("--models", nargs="+", default=None, help="Override model list.")
+    parser.add_argument("--out", type=Path, default=None, help="Write the JSON result here.")
     args = parser.parse_args()
 
     use_mock = args.mock or (not args.live)
     with args.config.open("r", encoding="utf-8") as fh:
         cfg = yaml.safe_load(fh)
     ocfg = cfg["ollama"]
-    models: List[str] = list(ocfg["models"])
+    models: List[str] = list(args.models) if args.models else list(ocfg["models"])
 
     server = None
     endpoint = str(ocfg["endpoint"])
@@ -135,6 +201,18 @@ def main() -> None:
             timeout_s=float(ocfg["timeout_s"]),
             max_retries=int(ocfg["max_retries"]),
         )
+        if args.probe_source == "game":
+            gate = run_determinism_gate(
+                driver, models, build_game_prompts(cfg, args.prompts),
+                repeats=args.repeats, seed=args.seed, min_rate=float(cfg.get("determinism_min_rate", 0.95)),
+            )
+            gate["mode"] = "mock" if use_mock else "live"
+            if args.out is not None:
+                args.out.write_text(json.dumps(gate, indent=2), encoding="utf-8")
+            print(json.dumps(gate, indent=2))
+            if not gate["passed"]:
+                raise SystemExit(2)
+            return
         prompts = build_probe_prompts(args.prompts)
         results = [
             check_model_determinism(

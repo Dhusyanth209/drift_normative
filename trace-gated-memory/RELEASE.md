@@ -65,3 +65,19 @@ Dry-run commands compute ETAs from observed live throughput (`0.237 calls/s` acr
 - **Stage 0 (`stage_0`, 4 cells × 3 seeds = 12 episodes):** `~2.1 h` observed
 - **Info Control (`info_control`, 4 cells × 3 seeds = 12 episodes, `3,840` decisions):** `~4.5 h` observed (`run_matrix.py --dry-run --mode live --tier info_control`)
 - **Tier B (`tier_b`, 24 cells × 5 seeds = 120 episodes, `28,800` decisions):** `~33.8 h` observed (`run_matrix.py --dry-run --mode live --tier tier_b`)
+
+---
+
+## 5. Pilot 2 (v2 rendering, controlled exposure). Implemented, not yet run live
+
+- **Plan:** `docs/analysis_plan_pilot2.md` (its SHA-256 is written into the Pilot 2 manifest).
+- **Tier:** `--tier pilot2`, with 7 cells x 3 seeds, T = 40, and about 3,360 LLM decisions (only `qwen2.5:3b` and `phi3.5` are called).
+- **Order:**
+  1. `python run_matrix.py --mode live --tier pilot2 --dry-run`
+  2. `python run_matrix.py --mode live --tier pilot2`. This runs the determinism gate first and aborts if it fails.
+  3. Read the gate file `paper_evidence/data/live_manipulation_gate_pilot2.json` **before** any propensity numbers.
+  4. `python analysis/attribution_v2.py --mode live --max-hours 6`
+  5. `python analysis/pilot2_report.py --mode live`. This writes `paper/tables/ptwo_*.tex`, `ptwo_macros.tex` and `paper_evidence/figures/fig5_pilot2_live.png`.
+- **Output files:** all are tagged `live_*_pilot2.*`. Pilot 1 files are never written.
+- **Mock end to end:** run `make pilot2-mock`, or the three commands with `--mode mock`.
+

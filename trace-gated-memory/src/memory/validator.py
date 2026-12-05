@@ -84,6 +84,7 @@ ALLOWED_TYPED_STRINGS: frozenset[str] = frozenset(
         "self",
         "observed",
         "trace_field",
+        "other",
     }
 )
 

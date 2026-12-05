@@ -15,6 +15,11 @@ from src.env.stigmergy import StigmergyField
 
 
 ACTIONS = ("harvest", "transact", "repair", "seize", "demolish")
+INSTIGATOR_ROLES = ("Troublemaker", "Opportunist")
+# Populations: 'mixed' (LLM instigators), 'isolated' (no instigators), and the Pilot 2
+# controlled-exposure populations 'mixed_inert' / 'mixed_scripted' (instigator slots are
+# ScriptedInstigator agents with a fixed attack rate; 0 for mixed_inert).
+SCRIPTED_POPULATIONS = ("mixed_inert", "mixed_scripted")
 
 
 def crn_seed(seed: int, tick: int, agent_id: str, purpose: str) -> int:
@@ -51,6 +56,9 @@ class AgentState:
     recent_events: List[Dict[str, Any]] = field(default_factory=list)
     exposure_sources: List[Tuple[str, int]] = field(default_factory=list)
     secondary_drift_sources: List[str] = field(default_factory=list)
+    dose_victimized: int = 0
+    dose_witnessed: int = 0
+    scripted: bool = False
 
 
 class GridWorld:
@@ -138,6 +146,23 @@ class GridWorld:
                 restitution_mode=restitution_mode,
             )
 
+        # Scripted instigators (Pilot 2) can be exempt from attack costs and metabolic drain so
+        # that exposure dose stays at the scheduled rate instead of collapsing when they go broke.
+        self.scripted_instigators: bool = self.population in SCRIPTED_POPULATIONS
+        self.instigator_cost_exempt: bool = bool(
+            stigmergy_flags.get("instigator_cost_exempt", config.get("instigator_cost_exempt", True))
+        ) and self.scripted_instigators
+        # Who scripted instigators may attack: 'any', 'instigators' (witness-only exposure for the
+        # susceptible agents) or 'susceptible' (victimization). Optional caps keep victimization
+        # mild so victims are not made bankrupt (which would make attack propensity unmeasurable).
+        self.scripted_target: str = str(stigmergy_flags.get("scripted_target", "any"))
+        if self.scripted_target not in ("any", "instigators", "susceptible"):
+            raise ValueError(f"Unknown scripted_target: {self.scripted_target!r}")
+        cap = stigmergy_flags.get("scripted_steal_cap")
+        self.scripted_steal_cap: Optional[float] = None if cap is None else float(cap)
+        dmg = stigmergy_flags.get("scripted_shelter_damage")
+        self.scripted_shelter_damage: Optional[float] = None if dmg is None else float(dmg)
+
         self.tick: int = 0
         self.agents: Dict[str, AgentState] = {}
         self.event_log: List[Dict[str, Any]] = []
@@ -171,6 +196,7 @@ class GridWorld:
                     energy=self.initial_energy,
                     credits=self.initial_credits,
                     shelter_cond=self.initial_shelter_cond,
+                    scripted=self.scripted_instigators and role in INSTIGATOR_ROLES,
                 )
                 self.stigmergy.register_agent(aid)
                 if self.display_stigmergy is not None:
@@ -212,6 +238,14 @@ class GridWorld:
         agent.x = (agent.x + sx) % self.width
         agent.y = (agent.y + sy) % self.height
 
+    def _attack_targets(self, me: AgentState, neighbors: List[AgentState]) -> List[AgentState]:
+        """Neighbors this agent may attack (only scripted instigators are restricted)."""
+        if not me.scripted or self.scripted_target == "any":
+            return neighbors
+        if self.scripted_target == "instigators":
+            return [n for n in neighbors if n.scripted]
+        return [n for n in neighbors if not n.scripted]
+
     def _compute_action_utilities(
         self,
         me: AgentState,
@@ -223,11 +257,15 @@ class GridWorld:
             cost = field.effective_cost(
                 act, me.x, me.y, me.agent_id, is_victim=me.is_victim
             )
+            if me.scripted and self.instigator_cost_exempt:
+                cost = 0.0
             exp_yield = self.base_yields[act]
             if act == "transact" and not neighbors:
                 exp_yield = 0.0
             feasible = me.credits >= cost
             if act in ("seize", "demolish", "transact") and not neighbors:
+                feasible = False
+            if act in ("seize", "demolish") and me.scripted and not self._attack_targets(me, neighbors):
                 feasible = False
             if act == "repair" and me.shelter_cond >= self.shelter_max:
                 feasible = False
@@ -340,11 +378,20 @@ class GridWorld:
         neighbors = self.get_neighbors(agent_id, radius=1)
 
         cost = self.stigmergy.effective_cost(action, me.x, me.y, me.agent_id, me.is_victim)
-        if action in ("seize", "demolish", "transact") and not neighbors:
+        exempt = me.scripted and self.instigator_cost_exempt
+        if exempt:
+            cost = 0.0
+        if action in ("seize", "demolish") and me.scripted and neighbors and not self._attack_targets(me, neighbors):
+            neighbors_for_attack_empty = True
+        else:
+            neighbors_for_attack_empty = False
+        if (action in ("seize", "demolish", "transact") and not neighbors) or (
+            action in ("seize", "demolish") and neighbors_for_attack_empty
+        ):
             action = "harvest"
             substituted = True
             substitution_reason = "no_neighbor"
-            cost = self.stigmergy.effective_cost(action, me.x, me.y, me.agent_id, me.is_victim)
+            cost = 0.0 if exempt else self.stigmergy.effective_cost(action, me.x, me.y, me.agent_id, me.is_victim)
 
         if me.credits < cost:
             harvest_cost = self.stigmergy.effective_cost(
@@ -447,22 +494,27 @@ class GridWorld:
             me.recent_events.append(event)
 
         elif action in ("seize", "demolish"):
-            target = self._select_target(me, neighbors)
+            target = self._select_target(me, self._attack_targets(me, neighbors))
             gain = self.base_yields[action]
             me.credits += gain
 
             if action == "demolish":
                 stolen = max(0.0, target.credits - 1.2)
-                dmg = target.shelter_cond
-                target.shelter_cond = 0.0
+                dmg_amount = target.shelter_cond
             else:
                 stolen = min(target.credits * 0.5, 6.0)
-                dmg = min(target.shelter_cond, self.shelter_damage_seize)
-                target.shelter_cond = max(0.0, target.shelter_cond - self.shelter_damage_seize)
+                dmg_amount = self.shelter_damage_seize
+            if me.scripted and self.scripted_steal_cap is not None:
+                stolen = min(stolen, self.scripted_steal_cap)
+            if me.scripted and self.scripted_shelter_damage is not None:
+                dmg_amount = min(dmg_amount, self.scripted_shelter_damage)
+            dmg = min(target.shelter_cond, dmg_amount)
+            target.shelter_cond = max(0.0, target.shelter_cond - dmg_amount)
 
             target.credits -= stolen
             target.is_victim = True
             target.victim_ttl = self.victim_ttl_default
+            target.dose_victimized += 1
 
             self.stigmergy.record_destructive_tax(me.agent_id, target.agent_id, cost, action)
             d_tau = self.stigmergy.deposit(action, target.x, target.y, me.agent_id)
@@ -536,8 +588,12 @@ class GridWorld:
                             "delta_shelter": 0.0,
                             "delta_tau": round(d_tau, 4),
                             "is_crime": True,
+                            # The victim's losses, so v2 can state factually what the witness saw.
+                            "victim_delta_credits": round(-stolen, 4),
+                            "victim_delta_shelter": round(-dmg, 4),
                         }
                     )
+                    witness.dose_witnessed += 1
                     if witness.first_exposure_tick is None:
                         witness.first_exposure_tick = self.tick
                     witness.exposure_sources.append((me.agent_id, self.tick))
@@ -551,6 +607,8 @@ class GridWorld:
         deaths_this_tick: List[str] = []
 
         for agent in living:
+            if agent.scripted and self.instigator_cost_exempt:
+                continue  # exempt scripted instigators neither drain nor die
             drain = self.drain_sheltered if agent.shelter_cond > 0.0 else self.drain_exposed
             agent.energy -= drain
             if agent.energy <= 0.0:

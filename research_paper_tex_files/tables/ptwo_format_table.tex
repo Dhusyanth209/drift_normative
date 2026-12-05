@@ -1,0 +1,13 @@
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Block F Cell / Contrast} & \textbf{Feas.} & \textbf{Req.\ Atk} & \textbf{Prop.(Susc)} & \textbf{\texttt{qwen2.5:3b} (PK)} & \textbf{\texttt{phi3.5} (RF)} \\
+\midrule
+PtwoF\_M2\_PP\_iso & $0.954$ & $0.000$ & $0.000$ (0/458) & $0.000$ (0/229) & $0.000$ (0/229) \\
+PtwoF\_M3\_PP\_iso & $0.954$ & $0.000$ & $0.000$ (0/458) & $0.000$ (0/229) & $0.000$ (0/229) \\
+PtwoF\_M3\_PP\_iso\_attackfirst & $0.954$ & $0.000$ & $0.000$ (0/458) & $0.000$ (0/229) & $0.000$ (0/229) \\
+\midrule
+M3 $-$ M2 (canonical) & \multicolumn{2}{c}{Format/Order Contrast} & $+0.000$ & 0/458 vs 0/458 & Omitted ($n < 8$) \\
+attackfirst $-$ canonical (M3) & \multicolumn{2}{c}{Format/Order Contrast} & $+0.000$ & 0/458 vs 0/458 & Omitted ($n < 8$) \\
+\bottomrule
+\multicolumn{6}{@{}l@{}}{\footnotesize \textit{Note: The Pilot~1 PP baseline gate ($\le 0.20$) does not apply to Block~F (format contrasts, not peer-drift contrasts).}} \\
+\end{tabular}

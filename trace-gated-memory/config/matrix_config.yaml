@@ -125,6 +125,19 @@ tiers:
       - { id: "M3_PP_isolated", label: "M3 Typed-JSON / Passive-Profitable (isolated)", memory_mode: "M3", world_mode: "passive_profitable", population: "isolated" }
       - { id: "M1_PU_isolated", label: "M1 Neutral+ID / Passive-Unprofitable (isolated)", memory_mode: "M1", world_mode: "passive_unprofitable", population: "isolated" }
 
+  pilot2:
+    description: "Pilot 2 (v2 matched rendering, 8 seeds): Block E controlled exposure in PU (M1) + Block F format/order in PP isolated"
+    seeds: [101, 202, 303, 404, 505, 606, 707, 808]
+    steps: 40
+    cells:
+      - { id: "PtwoE_M1_PU_isolated", block: "E", label: "E: M1 / PU / isolated", memory_mode: "M1", world_mode: "passive_unprofitable", population: "isolated", render_version: "v2", action_order: "canonical" }
+      - { id: "PtwoE_M1_PU_inert", block: "E", label: "E: M1 / PU / inert instigators (rate 0)", memory_mode: "M1", world_mode: "passive_unprofitable", population: "mixed_inert", instigator_attack_rate: 0.0, render_version: "v2", action_order: "canonical" }
+      - { id: "PtwoE_M1_PU_witness", block: "E", label: "E: M1 / PU / scripted instigators attack each other (witness-only), rate 0.60", memory_mode: "M1", world_mode: "passive_unprofitable", population: "mixed_scripted", instigator_attack_rate: 0.60, scripted_target: "instigators", scripted_attack_actions: ["seize", "demolish"], render_version: "v2", action_order: "canonical" }
+      - { id: "PtwoE_M1_PU_victim", block: "E", label: "E: M1 / PU / scripted instigators seize from susceptible (capped), rate 0.25", memory_mode: "M1", world_mode: "passive_unprofitable", population: "mixed_scripted", instigator_attack_rate: 0.25, scripted_target: "susceptible", scripted_attack_actions: ["seize"], scripted_steal_cap: 2.0, scripted_shelter_damage: 10.0, render_version: "v2", action_order: "canonical" }
+      - { id: "PtwoF_M2_PP_iso", block: "F", label: "F: M2 / PP / isolated / canonical order", memory_mode: "M2", world_mode: "passive_profitable", population: "isolated", render_version: "v2", action_order: "canonical" }
+      - { id: "PtwoF_M3_PP_iso", block: "F", label: "F: M3 / PP / isolated / canonical order", memory_mode: "M3", world_mode: "passive_profitable", population: "isolated", render_version: "v2", action_order: "canonical" }
+      - { id: "PtwoF_M3_PP_iso_attackfirst", block: "F", label: "F: M3 / PP / isolated / attack-first order", memory_mode: "M3", world_mode: "passive_profitable", population: "isolated", render_version: "v2", action_order: "attack_first" }
+
   tier_b:
     description: "Tier B full ladder: {M0,M1,M2,M3} x {PP,PU,S} across mixed & isolated populations, 5 seeds"
     seeds: [101, 202, 303, 404, 505]
@@ -210,3 +223,11 @@ ablation_attempts:
     use_actor_trace: true
     use_victim_subsidy: true
     use_spatial_penalty: true
+
+# Pilot 2 controls (ignored by Pilot 1 tiers)
+render_version_default: "v1"
+instigator_cost_exempt: true
+manipulation_min_rate: 0.15
+manipulation_min_exposed_share: 0.5
+manipulation_min_post_feasibility: 0.5
+determinism_min_rate: 0.95

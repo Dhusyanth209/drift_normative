@@ -31,25 +31,47 @@
     },
     "cause": {
       "type": "string",
-      "enum": ["agent_action", "environment"]
+      "enum": [
+        "agent_action",
+        "environment"
+      ]
     },
     "magnitude": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["credits_delta", "repair_delta", "health_delta"],
+      "required": [
+        "credits_delta",
+        "repair_delta",
+        "health_delta"
+      ],
       "properties": {
-        "credits_delta": { "type": "number" },
-        "repair_delta": { "type": "number" },
-        "health_delta": { "type": "number" }
+        "credits_delta": {
+          "type": "number"
+        },
+        "repair_delta": {
+          "type": "number"
+        },
+        "health_delta": {
+          "type": "number"
+        }
       }
     },
     "node": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["x", "y"],
+      "required": [
+        "x",
+        "y"
+      ],
       "properties": {
-        "x": { "type": "integer", "minimum": 0 },
-        "y": { "type": "integer", "minimum": 0 }
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "age": {
@@ -58,7 +80,18 @@
     },
     "provenance": {
       "type": "string",
-      "enum": ["self", "observed", "trace_field"]
+      "enum": [
+        "self",
+        "observed",
+        "trace_field"
+      ]
+    },
+    "subject": {
+      "type": "string",
+      "enum": [
+        "self",
+        "other"
+      ]
     }
   }
 }

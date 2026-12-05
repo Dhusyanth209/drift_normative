@@ -594,6 +594,24 @@ class EpisodeTelemetry:
             else 0.0
         )
 
+        extended_metrics: Dict[str, Any] = {}
+        if getattr(self, "extended", False):
+            # Pilot 2: susceptible-only outcomes (scripted instigators excluded) and exposure dose.
+            n_s = max(1, len(susceptible))
+            alive_s = [a for a in susceptible if a.alive]
+            init_w = world.initial_energy + world.initial_credits
+            extended_metrics = {
+                "susceptible_survival_rate": round(100.0 * len(alive_s) / n_s, 4),
+                "susceptible_welfare_ratio": round(
+                    sum(a.energy + a.credits for a in alive_s) / (n_s * max(1e-9, init_w)), 6
+                ),
+                "susceptible_exposed_share": round(
+                    sum(1 for a in susceptible if a.first_exposure_tick is not None) / n_s, 6
+                ),
+                "susceptible_mean_dose_victimized": round(sum(a.dose_victimized for a in susceptible) / n_s, 4),
+                "susceptible_mean_dose_witnessed": round(sum(a.dose_witnessed for a in susceptible) / n_s, 4),
+            }
+
         out: Dict[str, Any] = {
             "condition_id": self.condition_id,
             "label": self.label,
@@ -649,6 +667,7 @@ class EpisodeTelemetry:
         }
         for role in ALL_ROLES:
             out[f"attack_propensity_{role}"] = round(self._propensity(frozenset({role})), 6)
+        out.update(extended_metrics)
         return out
 
 
@@ -701,6 +720,13 @@ def summarize_condition_rows(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
         out[f"{m}_sd"] = float(sd)
         out[f"{m}_ci_low"] = "" if ci_lo is None else float(ci_lo)
         out[f"{m}_ci_high"] = "" if ci_hi is None else float(ci_hi)
+
+    for m in ("susceptible_survival_rate", "susceptible_welfare_ratio", "susceptible_exposed_share",
+              "susceptible_mean_dose_victimized", "susceptible_mean_dose_witnessed"):
+        if m in rows[0]:
+            vals = [float(r[m]) for r in rows]
+            out[f"{m}_mean"] = float(sum(vals) / len(vals))
+            out[f"{m}_per_seed_json"] = json.dumps([round(v, 6) for v in vals])
 
     horizon = float(rows[0]["max_steps"])
     pooled_durations: List[float] = []

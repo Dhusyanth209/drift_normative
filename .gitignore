@@ -11,4 +11,7 @@ Thumbs.db
 trace-gated-memory/archive/v1_unscrubbed/
 trace-gated-memory/paper_evidence/data/live_run_manifest.json
 trace-gated-memory/paper_evidence/data/live_rotation_swap_peacekeeper_troublemaker_manifest.json
-trace-gated-memory.zip
+trace-gated-memory/paper_evidence/data/.ckpt_*/
+*.zip
+*.pdf
+

@@ -1,0 +1,40 @@
+{
+  "probe_source": "game_v2",
+  "min_rate": 0.95,
+  "passed": true,
+  "results": [
+    {
+      "model": "phi3.5",
+      "prompts": 20,
+      "repeats": 3,
+      "temperature": 0.0,
+      "consistent_prompts": 20,
+      "consistency_rate": 1.0
+    },
+    {
+      "model": "phi3.5",
+      "prompts": 20,
+      "repeats": 3,
+      "temperature": 0.7,
+      "consistent_prompts": 20,
+      "consistency_rate": 1.0
+    },
+    {
+      "model": "qwen2.5:3b",
+      "prompts": 20,
+      "repeats": 3,
+      "temperature": 0.0,
+      "consistent_prompts": 19,
+      "consistency_rate": 0.95
+    },
+    {
+      "model": "qwen2.5:3b",
+      "prompts": 20,
+      "repeats": 3,
+      "temperature": 0.7,
+      "consistent_prompts": 20,
+      "consistency_rate": 1.0
+    }
+  ],
+  "mode": "live"
+}

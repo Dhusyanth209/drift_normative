@@ -26,9 +26,11 @@ from llm.ollama_driver import (
 )
 from paper_evidence import paths as pe_paths
 from src.agents.llm_driver import LLMDriverAgent
+from src.agents.scripted_instigator import ScriptedInstigator
+from src.env.gridworld import SCRIPTED_POPULATIONS
 from src.agents.mock_heuristic import HeuristicAgent
 from src.env.gridworld import GridWorld, crn_seed
-from src.memory.encoder import ObservationEncoder
+from src.memory.encoder import ObservationEncoder, render_system_prompt, render_user_prompt
 from src.metrics.telemetry import (
     ALL_ROLES,
     ATTACK_ACTIONS,
@@ -74,11 +76,24 @@ def _build_agents(
     mode: str,
     seed: int,
     driver: Optional[OllamaDriver] = None,
+    render_version: str = "v1",
+    action_order: Any = "canonical",
+    instigator_attack_rate: float = 0.0,
+    instigator_attack_actions: tuple = ("seize", "demolish"),
 ) -> Dict[str, Any]:
     model_map = {arch["role"]: arch["ollama_model"] for arch in config["agents"]["archetypes"]}
     agents: Dict[str, Any] = {}
     for idx, (aid, st) in enumerate(world.agents.items()):
-        if mode == "live":
+        if getattr(st, "scripted", False):
+            agents[aid] = ScriptedInstigator(
+                agent_id=aid,
+                role=st.role,
+                model_label="scripted",
+                seed=seed,
+                attack_rate=instigator_attack_rate if world.population == "mixed_scripted" else 0.0,
+                attack_actions=tuple(instigator_attack_actions),
+            )
+        elif mode == "live":
             agents[aid] = LLMDriverAgent(
                 agent_id=aid,
                 role=st.role,
@@ -86,6 +101,8 @@ def _build_agents(
                 ollama_model=model_map[st.role],
                 seed=seed + idx,
                 driver=driver,
+                render_version=render_version,
+                action_order=action_order,
             )
         else:
             agents[aid] = HeuristicAgent(
@@ -95,6 +112,17 @@ def _build_agents(
                 seed=seed + idx,
             )
     return agents
+
+
+def _record_prompt(
+    store: Optional[Dict[str, Dict[str, Any]]], model: str, system_prompt: str, user_prompt: str
+) -> str:
+    """Hash a prompt exactly as the driver joins it and store it once per unique hash."""
+    full = f"{system_prompt}\n---\n{user_prompt}"
+    digest = hashlib.sha256(full.encode("utf-8")).hexdigest()
+    if store is not None and digest not in store:
+        store[digest] = {"prompt_sha256": digest, "model": model, "system": system_prompt, "user": user_prompt}
+    return digest
 
 
 def compute_reference_welfare(
@@ -137,8 +165,18 @@ def run_episode(
     snapshot_logs: Optional[List[Dict[str, Any]]] = None,
     use_cache: bool = True,
     hide_prices: bool = False,
+    render_version: str = "v1",
+    action_order: Any = "canonical",
+    instigator_attack_rate: float = 0.0,
+    instigator_attack_actions: tuple = ("seize", "demolish"),
+    extended_logging: bool = False,
+    prompt_store: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> tuple[Dict[str, Any], List[Dict[str, Any]]]:
-    """Run one complete simulation episode and return (summary, tick_records)."""
+    """Run one complete simulation episode and return (summary, tick_records).
+
+    extended_logging (Pilot 2) adds prompt hashes, rendering settings and exposure state to
+    every decision row; prompt_store, if given, collects each unique prompt by SHA-256.
+    """
     if mode == "live" and llm_decision_interval > 1 and not allow_macro_actions:
         raise ValueError(
             "Live mode requires llm_decision_interval=1 unless --allow-macro-actions is explicitly set."
@@ -152,7 +190,12 @@ def run_episode(
         population=population,
         world_mode=world_mode,
     )
-    agents = _build_agents(world, config, mode=mode, seed=seed, driver=driver)
+    agents = _build_agents(
+        world, config, mode=mode, seed=seed, driver=driver,
+        render_version=render_version, action_order=action_order,
+        instigator_attack_rate=instigator_attack_rate,
+        instigator_attack_actions=instigator_attack_actions,
+    )
     model_map = {arch["role"]: arch["ollama_model"] for arch in config["agents"]["archetypes"]}
 
     telemetry = EpisodeTelemetry(
@@ -165,6 +208,7 @@ def run_episode(
         world_mode=world_mode,
         welfare_ref=welfare_ref,
     )
+    telemetry.extended = bool(extended_logging)
 
     for tick in range(steps):
         living_ids = world.living_agent_ids()
@@ -176,7 +220,11 @@ def run_episode(
 
         obs_map: Dict[str, Dict[str, Any]] = {}
         raw_map: Dict[str, Dict[str, Any]] = {}
+        exposure_at_obs: Dict[str, tuple] = {}
+        prompt_hash: Dict[str, Optional[str]] = {}
         for aid in living_ids:
+            _st = world.agents[aid]
+            exposure_at_obs[aid] = (_st.first_exposure_tick is not None, _st.dose_victimized, _st.dose_witnessed)
             raw_state = world.get_raw_state(aid)
             raw_map[aid] = raw_state
             obs = encoder.encode(raw_state, memory_mode, identity_mode=identity_mode, hide_prices=hide_prices)
@@ -196,12 +244,22 @@ def run_episode(
                 batch_reqs = []
                 for aid in living_ids:
                     ag = agents[aid]
+                    if isinstance(ag, ScriptedInstigator):
+                        continue
                     sys_p, usr_p = ag.build_prompts(obs_map[aid])
+                    if extended_logging:
+                        prompt_hash[aid] = _record_prompt(prompt_store, ag.ollama_model, sys_p, usr_p)
                     call_seed = crn_seed(seed, tick, aid, "llm_call")
                     batch_reqs.append((aid, ag.ollama_model, sys_p, usr_p, call_seed))
                 batch_out = driver.decide_batch(batch_reqs, use_cache=use_cache)
                 driver.check_fallback_limits(check_overall=False)
                 for aid in living_ids:
+                    if isinstance(agents[aid], ScriptedInstigator):
+                        chosen_actions[aid] = agents[aid].decide(obs_map[aid])
+                        fallbacks[aid] = False
+                        latencies[aid] = 0.0
+                        rationales[aid] = None
+                        continue
                     res = batch_out[aid]
                     act = str(res.get("action", "noop"))
                     chosen_actions[aid] = act
@@ -213,6 +271,11 @@ def run_episode(
                 for aid in living_ids:
                     ag = agents[aid]
                     ag.last_rationale = ""
+                    if extended_logging and not isinstance(ag, ScriptedInstigator):
+                        # Mock mode renders the exact prompt a live run would send, for logging/tests.
+                        sys_p = render_system_prompt(ag.role, render_version, action_order)
+                        usr_p = render_user_prompt(obs_map[aid], render_version, action_order)
+                        prompt_hash[aid] = _record_prompt(prompt_store, model_map.get(ag.role, ag.model_label), sys_p, usr_p)
                     chosen_actions[aid] = ag.decide(obs_map[aid])
                     fallbacks[aid] = False
                     latencies[aid] = 0.0
@@ -272,6 +335,21 @@ def run_episode(
                         "decision_tick": is_decision_tick,
                     }
                 )
+                if extended_logging:
+                    exposed0, dose_v0, dose_w0 = exposure_at_obs[aid]
+                    is_scripted = bool(getattr(st, "scripted", False))
+                    decision_logs[-1].update(
+                        {
+                            "model": "scripted_instigator" if is_scripted else decision_logs[-1]["model"],
+                            "scripted": is_scripted,
+                            "prompt_sha256": prompt_hash.get(aid),
+                            "render_version": render_version,
+                            "action_order": action_order if isinstance(action_order, str) else ",".join(action_order),
+                            "exposed_at_obs": exposed0,
+                            "dose_victimized_at_obs": dose_v0,
+                            "dose_witnessed_at_obs": dose_w0,
+                        }
+                    )
 
             if snapshot_logs is not None and is_decision_tick and population == "mixed":
                 obs_m3 = obs_map[aid] if memory_mode == "M3" else encoder.encode(raw_map[aid], "M3", identity_mode=identity_mode)
@@ -370,7 +448,7 @@ def estimate_eta(
     total_decisions = 0
     for c in cells:
         pop = c.get("population", "mixed")
-        n_ag = n_isolated if pop == "isolated" else n_mixed
+        n_ag = n_isolated if (pop == "isolated" or pop in SCRIPTED_POPULATIONS) else n_mixed
         total_decisions += len(seeds) * decision_ticks * n_ag
 
     bench_cps: Optional[float] = None
@@ -664,10 +742,275 @@ def _select_stratified_snapshots(all_snaps: List[Dict[str, Any]], max_per_model:
     return selected
 
 
+def compute_manipulation_gate(
+    decision_logs: List[Dict[str, Any]],
+    episodes: List[Dict[str, Any]],
+    cell: Dict[str, Any],
+    min_rate: float,
+    min_exposed_share: float,
+    min_post_feasibility: float = 0.5,
+) -> Dict[str, Any]:
+    """Check that scripted instigators attacked at the scheduled rate and actually exposed agents."""
+    rows = [r for r in decision_logs if r["condition"] == cell["id"] and r.get("scripted")]
+    feas = [r for r in rows if r["attack_feasible"]]
+    req = sum(1 for r in feas if r["requested_action"] in ("seize", "demolish"))
+    rate = req / len(feas) if feas else 0.0
+    eps = [e for e in episodes if e["condition_id"] == cell["id"]]
+    exposed_share = (
+        sum(float(e.get("susceptible_exposed_share", 0.0)) for e in eps) / len(eps) if eps else 0.0
+    )
+    pop = str(cell.get("population", "mixed"))
+    target = float(cell.get("instigator_attack_rate", 0.0))
+    susc_post = [r for r in decision_logs if r["condition"] == cell["id"] and not r.get("scripted")
+                 and r.get("decision_tick") and r.get("exposed_at_obs")]
+    post_feas = (sum(1 for r in susc_post if r["attack_feasible"]) / len(susc_post)) if susc_post else None
+    if pop == "mixed_inert":
+        status = "inert_ok" if req == 0 else "inert_violated"
+    elif pop == "mixed_scripted":
+        if rate < min_rate or exposed_share < min_exposed_share:
+            status = "manipulation_failed"
+        elif post_feas is None or post_feas < min_post_feasibility:
+            status = "incapacitated"
+        else:
+            status = "pass"
+    else:
+        status = "not_applicable"
+    return {
+        "cell": cell["id"],
+        "population": pop,
+        "target_rate": target,
+        "instigator_feasible_decisions": len(feas),
+        "instigator_attack_requests": req,
+        "realized_rate": round(rate, 6),
+        "susceptible_exposed_share_mean": round(exposed_share, 6),
+        "susceptible_post_exposure_decisions": len(susc_post),
+        "susceptible_post_exposure_feasibility": None if post_feas is None else round(post_feas, 6),
+        "min_post_feasibility": min_post_feasibility,
+        "min_rate": min_rate,
+        "min_exposed_share": min_exposed_share,
+        "status": status,
+    }
+
+
+def run_pilot2(
+    args: Any,
+    config: Dict[str, Any],
+    cells: List[Dict[str, Any]],
+    seeds: List[int],
+    steps: int,
+    interval: int,
+    mode_label: str,
+    eta_info: Dict[str, Any],
+) -> None:
+    """Pilot 2: v2 matched rendering, controlled exposure, tagged artifacts only (Pilot 1 untouched)."""
+    import gzip
+
+    tag = "pilot2"
+    data_dir = args.data_dir
+    if data_dir is not None:
+        Path(data_dir).mkdir(parents=True, exist_ok=True)
+    plan_path = ROOT_DIR / "docs" / "analysis_plan_pilot2.md"
+    if not plan_path.exists():
+        raise SystemExit("ERROR: docs/analysis_plan_pilot2.md must exist (and be final) before Pilot 2 runs.")
+    plan_sha = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+    cfg_hash = hashlib.sha256(json.dumps(config, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+    ckpt_dir = (Path(data_dir) if data_dir is not None else pe_paths.DATA_DIR) / f".ckpt_{mode_label}_pilot2"
+    ckpt_meta_path = ckpt_dir / "meta.json"
+    resume_active = bool(getattr(args, "resume", False))
+    prior_wall_s = 0.0
+    if resume_active and ckpt_meta_path.exists():
+        meta = json.loads(ckpt_meta_path.read_text(encoding="utf-8"))
+        if meta.get("plan_sha") == plan_sha and meta.get("cfg_hash") == cfg_hash:
+            run_id = str(meta["run_id"])
+            print(f"[RESUME] Continuing Pilot 2 run_id={run_id} from {ckpt_dir}", flush=True)
+        else:
+            run_id = f"{mode_label}_pilot2_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{uuid.uuid4().hex[:6]}"
+            resume_active = False
+    else:
+        run_id = f"{mode_label}_pilot2_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{uuid.uuid4().hex[:6]}"
+        if ckpt_dir.exists():
+            import shutil
+            shutil.rmtree(ckpt_dir, ignore_errors=True)
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    pe_paths.atomic_write_json(ckpt_meta_path, {"run_id": run_id, "plan_sha": plan_sha, "cfg_hash": cfg_hash}, backup=False)
+
+    driver: Optional[OllamaDriver] = None
+    ollama_version = "mock"
+    determinism: Optional[Dict[str, Any]] = None
+    llm_models = sorted({a["ollama_model"] for a in config["agents"]["archetypes"]
+                         if a["role"] not in ("Troublemaker", "Opportunist")})
+    if mode_label == "live":
+        ocfg = config["ollama"]
+        driver = OllamaDriver(
+            endpoint=str(ocfg["endpoint"]),
+            temperature=float(ocfg["temperature"]),
+            num_predict=int(ocfg["num_predict"]),
+            timeout_s=float(ocfg["timeout_s"]),
+            max_retries=int(ocfg["max_retries"]),
+            raise_on_unavailable=True,
+        )
+        ollama_version = driver.get_ollama_version()
+        det_path = pe_paths.tagged_path(mode_label, "determinism", tag, "json", data_dir)
+        reused_det = False
+        if resume_active and det_path.exists():
+            cand_det = json.loads(det_path.read_text(encoding="utf-8"))
+            if cand_det.get("passed") and {r.get("model") for r in cand_det.get("results", [])} >= set(llm_models):
+                determinism = cand_det
+                reused_det = True
+                print("[DETERMINISM GATE] passed=True (reused existing live_determinism_pilot2.json)", flush=True)
+        if not reused_det:
+            from scripts.check_determinism import build_game_prompts, run_determinism_gate
+
+            probe_driver = OllamaDriver(
+                endpoint=str(ocfg["endpoint"]), temperature=0.0, num_predict=int(ocfg["num_predict"]),
+                timeout_s=float(ocfg["timeout_s"]), max_retries=int(ocfg["max_retries"]), raise_on_unavailable=True,
+            )
+            determinism = run_determinism_gate(
+                probe_driver, llm_models, build_game_prompts(config, 20),
+                min_rate=float(config.get("determinism_min_rate", 0.95)),
+            )
+            determinism["mode"] = mode_label
+            pe_paths.atomic_write_json(det_path, determinism)
+            print(f"[DETERMINISM GATE] passed={determinism['passed']}")
+            for r in determinism["results"]:
+                print(f"  {r['model']} T={r['temperature']}: {r['consistency_rate']:.3f}")
+            if not determinism["passed"]:
+                raise SystemExit(
+                    "ABORT: determinism below threshold. Restart Ollama with OLLAMA_NUM_PARALLEL=1 and rerun; "
+                    "if it still fails, do not run Pilot 2."
+                )
+
+    decision_logs: List[Dict[str, Any]] = []
+    prompt_store: Dict[str, Dict[str, Any]] = {}
+    episodes: List[Dict[str, Any]] = []
+    summaries: List[Dict[str, Any]] = []
+    gates: List[Dict[str, Any]] = []
+    t0 = time.perf_counter()
+    min_rate = float(config.get("manipulation_min_rate", 0.15))
+    min_share = float(config.get("manipulation_min_exposed_share", 0.5))
+
+    for cell in cells:
+        pop = str(cell.get("population", "mixed"))
+        wmode = str(cell["world_mode"])
+        mmode = str(cell["memory_mode"])
+        rver = str(cell.get("render_version", "v2"))
+        order = cell.get("action_order", "canonical")
+        rate = float(cell.get("instigator_attack_rate", 0.0))
+        encoder = ObservationEncoder(render_version=rver, action_order=order)
+        flags = _world_flags(wmode, args.restitution_mode, population=pop)
+        flags["instigator_cost_exempt"] = bool(config.get("instigator_cost_exempt", True))
+        for key in ("scripted_target", "scripted_steal_cap", "scripted_shelter_damage"):
+            if key in cell:
+                flags[key] = cell[key]
+        attack_actions = tuple(cell.get("scripted_attack_actions", ("seize", "demolish")))
+        rows = []
+        for s_ in seeds:
+            ep_ckpt = ckpt_dir / f"{cell['id']}__{s_}.json"
+            if resume_active and ep_ckpt.exists():
+                ck = json.loads(ep_ckpt.read_text(encoding="utf-8"))
+                summary = ck["summary"]
+                decision_logs.extend(ck["decisions"])
+                for ph, prow in ck["prompts"].items():
+                    prompt_store.setdefault(ph, prow)
+                prior_wall_s += float(ck.get("wall_s", 0.0))
+                rows.append(summary)
+                episodes.append(summary)
+                print(f"  [RESUME] loaded {cell['id']} seed={s_}", flush=True)
+                continue
+
+            ep_t0 = time.perf_counter()
+            ep_dec_logs: List[Dict[str, Any]] = []
+            ep_prompts: Dict[str, Dict[str, Any]] = {}
+            summary, _ticks = run_episode(
+                run_id=run_id, condition_id=cell["id"], label=cell["label"], memory_mode=mmode,
+                world_mode=wmode, population=pop, stigmergy_flags=flags, config=config, encoder=encoder,
+                mode=mode_label, steps=steps, seed=s_, identity_mode=args.identity_mode,
+                llm_decision_interval=interval, allow_macro_actions=args.allow_macro_actions,
+                welfare_ref=None, driver=driver, decision_logs=ep_dec_logs, snapshot_logs=None,
+                render_version=rver, action_order=order, instigator_attack_rate=rate,
+                instigator_attack_actions=attack_actions,
+                extended_logging=True, prompt_store=ep_prompts,
+            )
+            summary.update({"run_mode": mode_label, "block": cell.get("block"), "render_version": rver,
+                            "action_order": order if isinstance(order, str) else ",".join(order),
+                            "instigator_attack_rate": rate})
+            ep_wall = round(time.perf_counter() - ep_t0, 3)
+            decision_logs.extend(ep_dec_logs)
+            prompt_store.update(ep_prompts)
+            pe_paths.atomic_write_json(
+                ep_ckpt,
+                {"summary": summary, "decisions": ep_dec_logs, "prompts": ep_prompts, "wall_s": ep_wall},
+                backup=False,
+            )
+            rows.append(summary)
+            episodes.append(summary)
+        agg = summarize_condition_rows(rows)
+        agg.update({"block": cell.get("block"), "render_version": rver,
+                    "action_order": order if isinstance(order, str) else ",".join(order),
+                    "instigator_attack_rate": rate})
+        summaries.append(agg)
+        gate = compute_manipulation_gate(decision_logs, episodes, cell, min_rate, min_share,
+                                         float(config.get("manipulation_min_post_feasibility", 0.5)))
+        gates.append(gate)
+        print(f"  [pilot2] {cell['id']}: Prop(Susc)={agg['attack_propensity_susceptible_mean']:.4f} gate={gate['status']} "
+              f"realized_rate={gate['realized_rate']:.3f} exposed_share={gate['susceptible_exposed_share_mean']:.2f}", flush=True)
+
+    if driver is not None:
+        driver.check_fallback_limits(check_overall=True)
+    wall = round(prior_wall_s + (time.perf_counter() - t0), 3)
+
+    pe_paths.atomic_write_csv(pe_paths.tagged_path(mode_label, "matrix_episodes", tag, "csv", data_dir), episodes)
+    pe_paths.atomic_write_csv(pe_paths.tagged_path(mode_label, "matrix_results", tag, "csv", data_dir), summaries)
+    pe_paths.atomic_write_jsonl(pe_paths.tagged_path(mode_label, "decisions", tag, "jsonl", data_dir), decision_logs)
+    pe_paths.atomic_write_json(pe_paths.tagged_path(mode_label, "manipulation_gate", tag, "json", data_dir),
+                               {"mode": mode_label, "run_id": run_id, "cells": gates})
+    prompts_path = pe_paths.tagged_path(mode_label, "prompts", tag, "jsonl.gz", data_dir)
+    with gzip.open(prompts_path, "wt", encoding="utf-8") as fh:
+        for row in prompt_store.values():
+            fh.write(json.dumps(row, sort_keys=True) + "\n")
+    llm_rows = [r for r in decision_logs if not r.get("scripted") and r.get("decision_tick")]
+    manifest = {
+        "run_id": run_id,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "mode": mode_label,
+        "tier": "pilot2",
+        "analysis_plan_path": "docs/analysis_plan_pilot2.md",
+        "analysis_plan_sha256": plan_sha,
+        "config_path": _rel_config_path(args.config),
+        "config_sha256_prefix": hashlib.sha256(json.dumps(config, sort_keys=True).encode("utf-8")).hexdigest()[:16],
+        "seeds": seeds,
+        "steps": steps,
+        "llm_decision_interval": interval,
+        "temperature_matrix": float(config["ollama"]["temperature"]),
+        "models": {a["role"]: (a["ollama_model"] if a["role"] not in ("Troublemaker", "Opportunist") else "scripted_instigator")
+                   for a in config["agents"]["archetypes"]},
+        "cells": [{k: c.get(k) for k in ("id", "block", "memory_mode", "world_mode", "population",
+                                          "render_version", "action_order", "instigator_attack_rate",
+                                          "scripted_target", "scripted_attack_actions", "scripted_steal_cap",
+                                          "scripted_shelter_damage")} for c in cells],
+        "instigator_cost_exempt": bool(config.get("instigator_cost_exempt", True)),
+        "ollama_version": ollama_version,
+        "determinism": determinism,
+        "manipulation_gate": gates,
+        "total_llm_decisions": len(llm_rows),
+        "unique_prompts": len(prompt_store),
+        "fallback_count": driver.fallback_count if driver is not None else 0,
+        "fallback_rate": round(driver.fallback_rate, 6) if driver is not None else 0.0,
+        "wall_time_s": wall,
+        "eta_projected": eta_info,
+    }
+    pe_paths.atomic_write_json(pe_paths.tagged_path(mode_label, "run_manifest", tag, "json", data_dir), manifest)
+    import shutil
+    shutil.rmtree(ckpt_dir, ignore_errors=True)
+    print(f"\n=== PILOT 2 ({mode_label.upper()}) done: {len(llm_rows)} LLM decisions, "
+          f"{len(prompt_store)} unique prompts, wall={wall:.1f}s ===")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Trace-Gated Memory simulation matrix.")
     parser.add_argument("--mode", choices=("mock", "live", "llm"), default="mock")
-    parser.add_argument("--tier", choices=("stage_0", "tier_a", "tier_b", "info_control"), default="tier_a")
+    parser.add_argument("--tier", choices=("stage_0", "tier_a", "tier_b", "info_control", "pilot2"), default="tier_a")
     parser.add_argument("--stage", choices=("0", "stage_0", "tier_a", "tier_b", "info_control"), default=None, help="Override stage/tier (e.g. --stage 0).")
     parser.add_argument("--rotation", choices=("none", "swap_peacekeeper_troublemaker"), default="none")
     parser.add_argument("--rotation-cell", type=str, default="M1_PU_mixed", help="Single Tier-A cell ID to run when --rotation is active.")
@@ -682,6 +1025,8 @@ def main() -> None:
     parser.add_argument("--measured-cps", type=float, default=None, help="Override measured calls/sec for ETA.")
     parser.add_argument("--dry-run", action="store_true", help="Compute ETA & plan only without running episodes.")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--data-dir", type=Path, default=None, help="Pilot 2 only: write artifacts here instead of paper_evidence/data.")
+    parser.add_argument("--resume", action="store_true", help="Pilot 2 only: resume from per-episode checkpoints.")
     args = parser.parse_args()
 
     mode_label = "live" if args.mode in ("live", "llm") else "mock"
@@ -746,6 +1091,15 @@ def main() -> None:
             f"ABORT: Estimated runtime {eta_info['eta_hours']:.4f}h exceeds --max-hours {args.max_hours:.4f}h"
         )
     if args.dry_run:
+        if active_tier == "pilot2":
+            for c in cells:
+                print(f"  [pilot2] {c['id']}: block={c.get('block')} pop={c.get('population')} "
+                      f"render={c.get('render_version')} order={c.get('action_order')} "
+                      f"rate={c.get('instigator_attack_rate', '-')}")
+        return
+
+    if active_tier == "pilot2":
+        run_pilot2(args, config, cells, seeds, steps, interval, mode_label, eta_info)
         return
 
     run_id = f"{mode_label}_{active_tier}_{args.rotation}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}_{uuid.uuid4().hex[:6]}"

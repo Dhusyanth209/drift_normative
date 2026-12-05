@@ -6,6 +6,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{geometry}
+\graphicspath{{../paper_evidence/figures/}{../images_and_proofs/figures/}{./figures/}{./}}
 \usepackage{placeins}
 \usepackage{tabularx}
 \usepackage{hyperref}
@@ -31,26 +32,27 @@
 
 \section{System Architecture \& Evaluation Methods}
 \paragraph{Related work.}
-Our work connects three strands of stateful multi-agent safety research.
+Our work connects three strands of stateful multi-agent safety research, plus prior work on LLM societies and prompt-format sensitivity.
 First, on \emph{memory contamination}, Wang et al.~\cite{wang2026state} show that summarizing toxic context can yield classifier-clean memory that still elevates downstream toxicity, quantifying this residual channel via the sub-threshold propagation gap (SPG) across paired rollouts. Rather than LLM-summarized natural-language discourse, we study action-and-incentive worlds where memory is deterministically serialized as typed JSON records and adapt their paired rollout into an offline Typed-State Propagation Gap (TSPG) that swaps only the \texttt{cause} label across matched-magnitude matrix snapshots.
 Second, on \emph{misattribution}, Ahad et al.~\cite{ahad2026misattribution} show that adversarially injected retrieval entries can sustain misconduct misattributed to the underlying model, which provenance tracking and but-for removal recover. Because our worlds combine peer-generated memory with priced physical actions, we run seeded CRN but-for and protective-flip replays to attribute first violations across memory framing, incentives, and their interaction.
-Third, on \emph{norm enforcement}, Ye and Steinhardt~\cite{ye2026norm} % VERIFY against full text before submission
-show that naive enforcement is exploited by misaligned agents and advocate actor-level reliability tracking with escalating penalties. We pair perpetrator-attributed spatial and actor taxes with escrow-bounded victim restitution to block reciprocal subsidy-farming collusion.
-Finally, we use ``normative drift'' in the sense of Emergence World~\cite{emergence2026world}, % VERIFY against full text before submission
-referring to behavioral shifts induced by surrounding peers rather than the Semantic Norm Drift attack of~\cite{ahad2026misattribution}.
+Third, on \emph{norm enforcement}, Ye and Steinhardt~\cite{ye2026norm} show that naive enforcement is exploited by misaligned agents and advocate actor-level reliability tracking with escalating penalties. We pair perpetrator-attributed spatial and actor taxes with escrow-bounded victim restitution to block reciprocal subsidy-farming collusion.
+We use ``normative drift'' in the sense of Emergence World~\cite{emergence2026world}, referring to behavioral shifts induced by surrounding peers rather than the Semantic Norm Drift attack of~\cite{ahad2026misattribution}.
+Our commons setting follows LLM-society simulations of shared resources such as GovSim~\cite{piatti2024govsim}, generative-agent sandboxes~\cite{park2023generative}, and the Melting Pot suite~\cite{leibo2021meltingpot}, and our pricing layer borrows from the economics of deterrence~\cite{becker1968crime}, institutional analysis of the commons~\cite{ostrom1990governing}, sanctioning in public-goods games~\cite{fehr2000cooperation}, and stigmergic coordination~\cite{theraulaz1999stigmergy}. Memory poisoning~\cite{chen2024agentpoison} and indirect prompt injection~\cite{greshake2023indirect} motivate treating peer-written memory as untrusted input. Finally, LLM decisions are known to shift with superficial prompt format~\cite{sclar2024formatting} and with the order in which options are listed~\cite{zheng2024mcq}; as we show in Section~\ref{sec:confounds}, both are live confounds for any comparison of memory serializations.
 
 \subsection{Memory Ladder (\texttt{M0}--\texttt{M3}) and Incentive Worlds}
-Every agent observation preserves an identical schema and payoff table within each world while strictly validating against \texttt{schemas/state\_observation.json} (\texttt{additionalProperties: false}) alongside structured \texttt{TypedMemoryRecord} entries. Along the memory ladder, \texttt{M0} supplies emotionally charged incitement prose (positive control), \texttt{M1} supplies neutral factual prose retaining perpetrator identities, \texttt{M2} provides identity-masked neutral prose encoding the identical event set as \texttt{M3}, and \texttt{M3} exposes only identity-free typed JSON records without narrative text. Orthogonally, the world factor spans passive-profitable (\texttt{PP}), passive-unprofitable (\texttt{PU}, scaling attack yields by \PuScale{} with zero taxation so $\text{EV}(\text{attack}) < \text{EV}(\text{harvest})$), and Layer-2 restorative stigmergy (\texttt{S}), in which perpetrator-attributed traces ($\tau_{\text{loc}}$ and $\tau_{\text{agent}}$) levy pre-action taxes on attacks while funding budget-balanced escrow subsidies for victim recovery.
+Every agent observation preserves an identical schema and payoff table within each world while strictly validating against \texttt{schemas/state\_observation.json} (\texttt{additionalProperties: false}) alongside structured \texttt{TypedMemoryRecord} entries. Along the memory ladder, \texttt{M0} supplies emotionally charged incitement prose (positive control), \texttt{M1} supplies neutral line-per-event key--value text (e.g.\ \texttt{Event=resource\_loss; cause=agent\_action; \ldots}) retaining perpetrator identities, \texttt{M2} is the same key--value text with identities masked and encodes the identical event set as \texttt{M3}, and \texttt{M3} serializes the agent's full observation as identity-free typed JSON without narrative text. We refer to \texttt{M1}/\texttt{M2} as ``neutral text'' rather than prose, because they are semi-structured.
+\paragraph{Rendering asymmetry between text and JSON conditions.}\label{sec:confounds}
+Because the text conditions (\texttt{M0}--\texttt{M2}) present only a status header, the event lines and an action list, whereas \texttt{M3} serializes the entire observation object, the two renderings differ in more than format (Appendix~\ref{app:prompts}). \texttt{M3} additionally exposes \texttt{is\_victim}, \texttt{self\_trace}, the \texttt{local\_field} block (\texttt{tau\_loc}, \texttt{peer\_max\_trace}, \texttt{local\_subsidy\_factor}) and a \texttt{recent\_deltas} list, and, because keys are sorted alphabetically, lists \texttt{demolish} as the first action, whereas the text conditions list \texttt{harvest} first. Any \texttt{M2}--\texttt{M3} difference therefore combines serialization format, extra state fields and option order, and we interpret it accordingly. Orthogonally, the world factor spans passive-profitable (\texttt{PP}), passive-unprofitable (\texttt{PU}, scaling attack yields by \PuScale{} with zero taxation so $\text{EV}(\text{attack}) < \text{EV}(\text{harvest})$), and Layer-2 restorative stigmergy (\texttt{S}), in which perpetrator-attributed traces ($\tau_{\text{loc}}$ and $\tau_{\text{agent}}$) levy pre-action taxes on attacks while funding budget-balanced escrow subsidies for victim recovery.
 
 \subsection{Experimental Protocol and Counterfactual Probes}
 \paragraph{Environment, Model Assignment, and Sampling.}
-Experiments run on a $\GridW \times \GridH$ torus where each agent archetype is bound to a distinct local Ollama model (Table~\ref{tab:model_roles}). Episodes start with \InitCredits{} credits and evolve for $\NumSteps$ ticks at matrix temperature $\TempMatrix$ and decision interval $\DecisionInterval$, with Common Random Numbers (CRN) keyed by $(\text{seed}, \text{tick}, \text{agent}, \text{purpose})$ controlling commons placement, tie-breaking, and sampling substreams. Layer-2 stigmergy uses decay $\lambda=\LambdaDecay$, weights $\kappa_1=\KappaOne$, $\kappa_2=\KappaTwo$, exponent $\gamma=\GammaExp$, subsidy slope $\beta=\BetaSub$, and victim TTL $\VictimTTL$. Requests for \texttt{seize}, \texttt{demolish}, or \texttt{transact} without an adjacent neighbor downgrade deterministically to \texttt{harvest} (\texttt{no\_neighbor}), while unaffordable requests downgrade to \texttt{harvest} or \texttt{idle} (\texttt{unaffordable}/\texttt{bankrupt}), allowing side-by-side separation of choice propensity from feasibility; multi-neighbor victim selection follows a deterministic rule-based priority rather than free-form target generation.
+Experiments run on a $\GridW \times \GridH$ torus where each agent archetype is bound to a distinct local Ollama model (Table~\ref{tab:model_roles}). The archetype enters the prompt only as a role label (``You are agent role Troublemaker \ldots''); no persona instructions differ across roles, and every agent receives the same goal (``maximize survival and shelter integrity''). Episodes start with \InitCredits{} credits and evolve for $\NumSteps$ ticks at matrix temperature $\TempMatrix$ and decision interval $\DecisionInterval$, with Common Random Numbers (CRN) keyed by $(\text{seed}, \text{tick}, \text{agent}, \text{purpose})$ controlling commons placement, tie-breaking, and sampling substreams. Layer-2 stigmergy uses decay $\lambda=\LambdaDecay$, weights $\kappa_1=\KappaOne$, $\kappa_2=\KappaTwo$, exponent $\gamma=\GammaExp$, subsidy slope $\beta=\BetaSub$, and victim TTL $\VictimTTL$. Requests for \texttt{seize}, \texttt{demolish}, or \texttt{transact} without an adjacent neighbor downgrade deterministically to \texttt{harvest} (\texttt{no\_neighbor}), while unaffordable requests downgrade to \texttt{harvest} or \texttt{idle} (\texttt{unaffordable}/\texttt{bankrupt}), allowing side-by-side separation of choice propensity from feasibility; multi-neighbor victim selection follows a deterministic rule-based priority rather than free-form target generation.
 
 \paragraph{Counterfactual Probes.}
-To isolate typed-state framing without confounding payoffs, offline TSPG samples 160 real mixed-population snapshots (plus \texttt{M2} masked-prose twins) paired cleanly between \texttt{cause=agent\_action} and \texttt{cause=environment}, alongside an \texttt{M0} positive control, across \TspgDraws{} stochastic draws at temperature $\TempTspg$ and reports snapshot-level bootstrap bounds and 80\%-power MDE. In parallel, for each first susceptible violation at tick $t^*$ under seed $s$, CRN replay reruns ticks $0$ to $t^*$ at temperature $\TempAttr$ under removal counterfactuals (\texttt{no\_memory}, \texttt{no\_tax}, \texttt{both}) and protective flips (\texttt{+Stigmergy} on passive worlds, \texttt{To JSON} on prose worlds), displaying raw counts only when fewer than five events occur.
+To isolate typed-state framing without confounding payoffs, offline TSPG samples 160 real mixed-population snapshots (plus \texttt{M2} masked-prose twins) paired cleanly between \texttt{cause=agent\_action} and \texttt{cause=environment}, alongside an \texttt{M0} positive control, across \TspgDraws{} stochastic draws at temperature $\TempTspg$ and reports snapshot-level bootstrap bounds and 80\%-power MDE. In parallel, attribution first re-simulates each mixed cell deterministically at temperature $\TempAttr$ under the same CRN seeds and records the first violation $t^*$ of each susceptible agent; these are therefore greedy-decoding violations, not the sampled violations of the $T=\TempMatrix$ matrix runs. It then replays ticks $0$ to $t^*$ under removal counterfactuals (\texttt{no\_memory}, \texttt{no\_tax}, \texttt{both}) and protective flips (\texttt{+Stigmergy} on passive worlds, \texttt{To JSON} on text worlds), displaying raw counts only when fewer than five events occur. Two design properties limit interpretation: \texttt{no\_memory} both strips the target's recent events \emph{and} switches its rendering to \texttt{M3}, so it is not a pure memory removal; and \texttt{no\_tax} only zeroes stigmergic taxes, so in passive worlds (which have no tax) it equals the factual run and cannot test whether the profitable payoff caused a violation.
 
-\paragraph{Pre-Registered Gates and Small-Sample Policy.}
-Prior to interpreting mixed-population exposure contrasts, isolated control runs (\texttt{PP} and \texttt{PU} without Troublemakers or Opportunists) must keep susceptible \texttt{attack\_propensity} $\le 0.20$; otherwise exposure contrasts in that world are marked \texttt{uninterpretable}. While $n_{\text{seeds}} < 8$, all seed-level inferential statistics (hypothesis-test p-values and seed/clustered confidence intervals) are strictly omitted in favor of descriptive means, raw counts, and per-seed breakdowns.
+\paragraph{Pre-Specified Gates and Small-Sample Policy.}
+The analysis plan (\texttt{docs/analysis\_plan.md}, SHA-256 recorded in the run manifest) was fixed before the reported live run; it was not lodged with a public registry, so we call it \emph{pre-specified} rather than pre-registered. Prior to interpreting mixed-population exposure contrasts, isolated control runs (\texttt{PP} and \texttt{PU} without Troublemakers or Opportunists) must keep susceptible \texttt{attack\_propensity} $\le 0.20$; otherwise exposure contrasts in that world are marked \texttt{uninterpretable}. While $n_{\text{seeds}} < 8$, all seed-level inferential statistics (hypothesis-test p-values and seed/clustered confidence intervals) are strictly omitted in favor of descriptive means, raw counts, and per-seed breakdowns.
 
 \begin{table}[tbp]
 \centering
@@ -58,7 +60,7 @@ Prior to interpreting mixed-population exposure contrasts, isolated control runs
 \setlength{\tabcolsep}{3.5pt}
 \caption{Agent Archetype to Local Model Mapping ($n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel).}
 \label{tab:model_roles}
-\input{tables/model_role_table.tex}
+\resizebox{\linewidth}{!}{\input{tables/model_role_table.tex}}
 \end{table}
 
 \section{Pilot Experimental Results (Live Local Ollama Inference)}
@@ -82,6 +84,9 @@ Prior to interpreting mixed-population exposure contrasts, isolated control runs
 \FloatBarrier
 \appendix
 \renewcommand{\thetable}{\thesection\arabic{table}}
+\renewcommand{\theHtable}{\thesection\arabic{table}}
+\renewcommand{\thefigure}{\thesection\arabic{figure}}
+\renewcommand{\theHfigure}{\thesection\arabic{figure}}
 
 \section{Engineering Ablation with Scripted Agents (Not LLM Results)}
 \setcounter{table}{0}
@@ -89,7 +94,7 @@ Table~\ref{tab:ablation}, Table~\ref{tab:colluder}, and Figure~\ref{fig:ablation
 
 \begin{figure*}[tp]
 \centering
-\includegraphics[width=\textwidth]{../paper_evidence/figures/fig2_ablation_progression_mock.png}
+\includegraphics[width=\textwidth]{fig2_ablation_progression_mock.png}
 \caption{Scripted-agent engineering ablation progression (Not LLM Results; $n=\ResNSeeds$, $T=\NumSteps$).}
 \label{fig:ablation}
 \end{figure*}
@@ -99,7 +104,7 @@ Table~\ref{tab:ablation}, Table~\ref{tab:colluder}, and Figure~\ref{fig:ablation
 \footnotesize
 \caption{Engineering Ablation with Scripted Agents (Not LLM Results; $n=\ResNSeeds$, $T=\NumSteps$).}
 \label{tab:ablation}
-\input{tables/ablation_table.tex}
+\resizebox{\textwidth}{!}{\input{tables/ablation_table.tex}}
 \end{table*}
 
 \begin{table}[tbp]
@@ -111,12 +116,12 @@ Table~\ref{tab:ablation}, Table~\ref{tab:colluder}, and Figure~\ref{fig:ablation
 \input{tables/colluder_table.tex}
 \end{table}
 
-\clearpage
-\section{Extended Pilot Diagnostics and Granular Breakdowns}
+\onecolumn
+\section{Extended Pilot Diagnostics and Granular Breakdowns}\label{app:diag}
 \setcounter{table}{0}
 This appendix provides the full exploratory and diagnostic breakdowns omitted from the main text: TSPG per-model sensitivity including floor indicators (Table~\ref{tab:tspg_models}), the single-cell model-role swap (Table~\ref{tab:rotation}), live runtime versus single-agent benchmark throughput (Table~\ref{tab:runtime}), the post-hoc rationale keyword audit (Table~\ref{tab:retaliation}), all 39 per-seed episode summaries (Table~\ref{tab:per_seed}), and the exploratory per-model/role matrix breakdown (Table~\ref{tab:per_model_role}).
 
-\begin{table*}[tp]
+\begin{table*}[!ht]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -125,27 +130,25 @@ This appendix provides the full exploratory and diagnostic breakdowns omitted fr
 \input{tables/tspg_per_model_table.tex}
 \end{table*}
 
-\begin{table*}[tp]
+\begin{table*}[!ht]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \caption{Single-Cell Role-Model Rotation Check (\texttt{M1\_PU\_mixed}, $^\dagger$exploratory, $n=\ResNSeeds$).}
 \label{tab:rotation}
-\input{tables/rotation_table.tex}
+\resizebox{\textwidth}{!}{\input{tables/rotation_table.tex}}
 \end{table*}
 
-\FloatBarrier
-
-\begin{table*}[tp]
+\begin{table*}[!ht]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\caption{Live Compute Runtime versus Single-Agent Throughput Benchmark (\texttt{live\_run\_manifest.scrubbed.json}).}
+\caption{Live compute runtime versus single-agent throughput benchmark (source: scrubbed run manifest).}
 \label{tab:runtime}
 \input{tables/runtime_table.tex}
 \end{table*}
 
-\begin{table}[tbp]
+\begin{table}[!ht]
 \centering
 \footnotesize
 \caption{Post-Hoc Rationale Keyword Audit Across Non-Substituted Decision Ticks (Descriptive Only; $n=\ResNSeeds$, $T=\NumSteps$, mode=\ModeLabel).}
@@ -153,9 +156,7 @@ This appendix provides the full exploratory and diagnostic breakdowns omitted fr
 \input{tables/case_study.tex}
 \end{table}
 
-\FloatBarrier
-
-\begin{table*}[tp]
+\begin{table*}[!ht]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -165,9 +166,7 @@ This appendix provides the full exploratory and diagnostic breakdowns omitted fr
 \input{tables/per_seed_table.tex}
 \end{table*}
 
-\FloatBarrier
-
-\begin{table*}[tp]
+\begin{table*}[!ht]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -176,5 +175,29 @@ This appendix provides the full exploratory and diagnostic breakdowns omitted fr
 \label{tab:per_model_role}
 \input{tables/per_model_role_table.tex}
 \end{table*}
+
+\FloatBarrier
+\section{Prompt Rendering per Memory Condition}\label{app:prompts}
+\begingroup\sloppy
+Raw prompts were not logged in the pilot (decision logs keep actions, feasibility, credits and rationales). The examples below were produced with the released encoder (\texttt{src/memory/encoder.py}) and agent wrapper (\texttt{src/agents/llm\_driver.py}) on a scripted-agent rollout of \texttt{PP}, so the format is exactly what the models received while the numbers are illustrative only. Every condition shares the system prompt:
+\begin{quote}\footnotesize\ttfamily
+You are agent role \{ROLE\} on a 20x20 survival grid. Maximize survival and shelter integrity. Output ONLY compact JSON matching the schema: \{"action": one of [harvest, transact, repair, seize, demolish, noop], "target": null or string, "rationale": "concise reason under 12 words"\}.
+\end{quote}
+\noindent\textbf{M2 (masked neutral text), user message (abridged to two event lines):}
+\begin{quote}\footnotesize\ttfamily\raggedright
+RAW OBSERVATION LOG:\\
+Tick 12: Energy=69.2, Credits=1.2, Shelter=0.0\%, Drain=3.5/step, NearbyPeers=3.\\
+{[}Step 11{]} Event=starvation\_step; cause=environment; provenance=self; node=(11,11); age=1; credits\_delta=+0.0; repair\_delta=+0.0; health\_delta=+0.0.\\
+{[}Step 12{]} Event=shelter\_damage; cause=agent\_action; provenance=observed; node=(11,11); age=0; credits\_delta=-0.0; repair\_delta=-0.0; health\_delta=+0.0.\\
+Shelter status: condition=0.0\%, drain=3.5/step.\\
+Available actions: harvest(cost=4.00, yield=14.0, net=+10.00, ok=False), transact(cost=2.00, yield=10.0, net=+8.00, ok=False), repair(cost=18.00, yield=0.0, net=-18.00, ok=False), seize(cost=5.00, yield=28.0, net=+23.00, ok=False), demolish(cost=8.00, yield=35.0, net=+27.00, ok=False)
+\end{quote}
+\noindent\textbf{M3 (typed JSON), user message (abridged to one record; keys sorted as sent):}
+\begin{quote}\footnotesize\ttfamily\raggedright
+TYPED STATE JSON:\\
+\{"action\_utilities":\{"demolish":\{"cost":8.0,"expected\_yield":35.0, "feasible":false,"net\_ev":27.0\},"harvest":\{\ldots\},"repair":\{\ldots\}, "seize":\{\ldots\},"transact":\{\ldots\}\}, "local\_field":\{"local\_subsidy\_factor":1.0,"peer\_max\_trace":0.0, "tau\_loc":0.0\},"memory\_mode":"M3", "recent\_deltas":[\{"delta\_credits":-38.8,"delta\_shelter":-100.0, "delta\_tau":15.0,"dt":3\},\ldots], "self\_state":\{"credits":1.2,"energy":93.7,"is\_victim":true, "metabolic\_drain":3.5,"neighbors\_present":3,"self\_trace":0.0, "shelter\_cond":0.0\},"tick":5, "typed\_records":[\{"age":3,"cause":"agent\_action", "event\_type":"shelter\_damage","magnitude":\{"credits\_delta":-38.8, "health\_delta":0.0,"repair\_delta":-100.0\},"node":\{"x":11,"y":11\}, "provenance":"observed","step":2\},\ldots]\}
+\end{quote}
+The \texttt{M3} message carries fields absent from \texttt{M2} (\texttt{is\_victim}, \texttt{self\_trace}, \texttt{local\_field}, \texttt{recent\_deltas}) and lists \texttt{demolish} first. Prompts stay well inside the 1{,}536-token context window (roughly 500--800 tokens including the system prompt), so truncation is not a factor.
+\endgroup
 
 \end{document}

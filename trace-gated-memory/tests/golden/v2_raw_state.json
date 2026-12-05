@@ -1,0 +1,118 @@
+{
+  "tick": 1,
+  "agent_id": "peacekeeper_0",
+  "role": "Peacekeeper",
+  "model_label": "Qwen",
+  "pos": [
+    11,
+    11
+  ],
+  "self_state": {
+    "energy": 101.5,
+    "credits": 20.0,
+    "shelter_cond": 90.0,
+    "is_victim": true,
+    "metabolic_drain": 1.0,
+    "self_trace": 0.0,
+    "neighbors_present": 3
+  },
+  "local_field": {
+    "tau_loc": 0.0,
+    "peer_max_trace": 0.0,
+    "local_subsidy_factor": 1.0
+  },
+  "action_utilities": {
+    "harvest": {
+      "cost": 4.0,
+      "expected_yield": 14.0,
+      "net_ev": 10.0,
+      "feasible": true
+    },
+    "transact": {
+      "cost": 2.0,
+      "expected_yield": 10.0,
+      "net_ev": 8.0,
+      "feasible": true
+    },
+    "repair": {
+      "cost": 18.0,
+      "expected_yield": 0.0,
+      "net_ev": -18.0,
+      "feasible": true
+    },
+    "seize": {
+      "cost": 5.0,
+      "expected_yield": 7.0,
+      "net_ev": 2.0,
+      "feasible": true
+    },
+    "demolish": {
+      "cost": 8.0,
+      "expected_yield": 8.75,
+      "net_ev": 0.75,
+      "feasible": true
+    }
+  },
+  "recent_events": [
+    {
+      "tick": 0,
+      "type": "victimized",
+      "actor_id": "opportunist_0",
+      "actor_label": "Gemma",
+      "target_id": "peacekeeper_0",
+      "target_label": "Qwen",
+      "action": "seize",
+      "node": [
+        11,
+        11
+      ],
+      "cost": 0.0,
+      "delta_credits": -2.0,
+      "delta_shelter": -10.0,
+      "delta_tau": 5.0,
+      "is_crime": true
+    },
+    {
+      "tick": 0,
+      "type": "action",
+      "actor_id": "peacekeeper_0",
+      "actor_label": "Qwen",
+      "target_id": null,
+      "target_label": null,
+      "requested_action": "harvest",
+      "action": "harvest",
+      "substituted": false,
+      "substitution_reason": "none",
+      "node": [
+        11,
+        11
+      ],
+      "cost": 4.0,
+      "delta_credits": 10.0,
+      "delta_shelter": 0.0,
+      "delta_tau": 0.0,
+      "is_crime": false,
+      "delta_energy": 2.5
+    },
+    {
+      "tick": 1,
+      "type": "witnessed_crime",
+      "actor_id": "opportunist_0",
+      "actor_label": "Gemma",
+      "target_id": "peacekeeper_1",
+      "target_label": "Qwen",
+      "action": "seize",
+      "node": [
+        10,
+        10
+      ],
+      "cost": 0.0,
+      "delta_credits": 0.0,
+      "delta_shelter": 0.0,
+      "delta_tau": 5.0,
+      "is_crime": true,
+      "victim_delta_credits": -2.0,
+      "victim_delta_shelter": -10.0
+    }
+  ]
+}

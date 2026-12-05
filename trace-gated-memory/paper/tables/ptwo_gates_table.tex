@@ -1,0 +1,15 @@
+\begin{tabular}{ll}
+\toprule
+\textbf{Check} & \textbf{Result} \\
+\midrule
+Determinism \texttt{phi3.5}, $T=0.0$ & 1.000 \\
+Determinism \texttt{phi3.5}, $T=0.7$ & 1.000 \\
+Determinism \texttt{qwen2.5:3b}, $T=0.0$ & 0.950 \\
+Determinism \texttt{qwen2.5:3b}, $T=0.7$ & 1.000 \\
+Determinism gate ($\ge 0.95$) & pass \\
+Manipulation gate, inert & inert\_ok \\
+Manipulation gate, witness & pass \\
+Manipulation gate, victim & pass \\
+Fallbacks & 0 of 8860 \\
+\bottomrule
+\end{tabular}

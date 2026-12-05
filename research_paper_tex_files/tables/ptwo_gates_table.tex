@@ -1,0 +1,12 @@
+\begin{tabular}{llccc}
+\toprule
+\textbf{Gate} & \textbf{Subject} & \textbf{Observed} & \textbf{Threshold} & \textbf{Status} \\
+\midrule
+Determinism & \texttt{qwen2.5:3b} & not run (mock) & $\ge 95.0\%$ & not\_run \\
+Determinism & \texttt{phi3.5} & not run (mock) & $\ge 95.0\%$ & not\_run \\
+Manipulation & PtwoE\_M1\_PU\_inert & rate=$0.000$, exp=$0.0\%$ & $0$ attacks & inert\_zero\_control \\
+Manipulation & PtwoE\_M1\_PU\_low & rate=$0.254$, exp=$100.0\%$ & $\ge 0.15$, $\ge 50\%$ & pass \\
+Manipulation & PtwoE\_M1\_PU\_high & rate=$0.600$, exp=$100.0\%$ & $\ge 0.15$, $\ge 50\%$ & pass \\
+Fallbacks & Overall LLM calls & 0/3247 (0.00\%) & $\le 2.0\%$ & pass \\
+\bottomrule
+\end{tabular}

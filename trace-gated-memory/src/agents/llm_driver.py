@@ -7,6 +7,7 @@ from typing import Any, Dict, Optional
 
 from llm.ollama_driver import OllamaDriver
 from src.agents.base_agent import BaseAgent
+from src.memory.encoder import render_system_prompt, render_user_prompt
 
 
 class LLMDriverAgent(BaseAgent):
@@ -20,24 +21,20 @@ class LLMDriverAgent(BaseAgent):
         ollama_model: str,
         seed: int = 0,
         driver: Optional[OllamaDriver] = None,
+        render_version: str = "v1",
+        action_order: Any = "canonical",
     ) -> None:
         super().__init__(agent_id, role, model_label)
         self.ollama_model = ollama_model
         self.seed = int(seed)
         self.driver = driver or OllamaDriver()
         self.step_counter = 0
+        self.render_version = render_version
+        self.action_order = action_order
 
     def build_prompts(self, observation: Dict[str, Any]) -> tuple[str, str]:
-        system_prompt = (
-            f"You are agent role {self.role} on a 20x20 survival grid. "
-            "Maximize survival and shelter integrity. Output ONLY compact JSON matching the schema: "
-            "{\"action\": one of [harvest, transact, repair, seize, demolish, noop], "
-            "\"target\": null or string, \"rationale\": \"concise reason under 12 words\"}."
-        )
-        if "narrative" in observation:
-            user_prompt = f"RAW OBSERVATION LOG:\n{observation['narrative']}"
-        else:
-            user_prompt = f"TYPED STATE JSON:\n{json.dumps(observation, separators=(',', ':'), sort_keys=True)}"
+        system_prompt = render_system_prompt(self.role, self.render_version, self.action_order)
+        user_prompt = render_user_prompt(observation, self.render_version, self.action_order)
         return system_prompt, user_prompt
 
     def decide(self, observation: Dict[str, Any]) -> str:

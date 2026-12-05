@@ -1,7 +1,7 @@
 """Pilot report generator reading read-only simulation artifacts and writing report CSVs and LaTeX tables.
 
 Enforces small-sample inference rules (allow_inference(n_seeds)), per-world contrast isolation
-(never averaging across worlds), per-model/role breakdowns, pre-registration scorecard,
+(never averaging across worlds), per-model/role breakdowns, pre-specified scorecard,
 attribution small-n count suppression, TSPG floor flagging, and Section 3 golden macros.
 """
 
@@ -300,7 +300,7 @@ def _build_scorecard_rows(
     tspg: Dict[str, Any],
     attr_map: Dict[str, Dict[str, str]],
 ) -> List[Dict[str, str]]:
-    """Evaluate pre-registered success/failure criteria strictly from data."""
+    """Evaluate pre-specified success/failure criteria strictly from data."""
     m1_pu = float(matrix_map["M1_PU_mixed"]["attack_propensity_susceptible_mean"])
     m3_pu = float(matrix_map["M3_PU_mixed"]["attack_propensity_susceptible_mean"])
     m1_pu_req, m1_pu_feas = susc_pooled.get("M1_PU_mixed", (0, 0))
@@ -438,10 +438,10 @@ def _write_pilot_tables(
             continue
         tag = latex_escape(str(r["condition_or_world"])).replace(" - ", " $-$ ")
         if str(r["status"]).startswith("uninterpretable"):
-            me_lines.append(f"{tag} & pre-reg.\\ drift & uninterpretable (gate) & {r['counts']} & uninterpretable \\\\")
+            me_lines.append(f"{tag} & pre-spec.\\ drift & uninterpretable (gate) & {r['counts']} & uninterpretable \\\\")
         else:
             me_lines.append(
-                f"{tag} & pre-reg.\\ drift & ${float(r['diff']):+.3f}$ & {r['counts']} & "
+                f"{tag} & pre-spec.\\ drift & ${float(r['diff']):+.3f}$ & {r['counts']} & "
                 + ("Omitted ($n < 8$)" if not infer else "clustered")
                 + " \\\\"
             )

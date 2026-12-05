@@ -141,6 +141,17 @@ def scrubbed_rotation_manifest_json(mode: str, rotation: str, base_dir: Optional
     return (base_dir or DATA_DIR) / f"{m}_rotation_{rot}_manifest.scrubbed.json"
 
 
+def tagged_path(mode: str, kind: str, tag: str, ext: str, base_dir: Optional[Path] = None) -> Path:
+    """Path for a tagged artifact, e.g. tagged_path('live', 'decisions', 'pilot2', 'jsonl').
+
+    Pilot 2 writes only tagged files, so Pilot 1 artifacts are never touched.
+    """
+    m = validate_mode(mode)
+    clean_kind = "".join(c if c.isalnum() or c == "_" else "_" for c in str(kind))
+    clean_tag = "".join(c if c.isalnum() or c == "_" else "_" for c in str(tag))
+    return (base_dir or DATA_DIR) / f"{m}_{clean_kind}_{clean_tag}.{ext.lstrip('.')}"
+
+
 def report_csv(mode: str, stem: str, base_dir: Optional[Path] = None) -> Path:
     m = validate_mode(mode)
     clean = "".join(c if c.isalnum() or c == "_" else "_" for c in str(stem))
@@ -207,7 +218,7 @@ def atomic_write_csv(
     tmp_path = Path(tmp_name)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
-            writer = csv.DictWriter(fh, fieldnames=cols)
+            writer = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
             fh.flush()
