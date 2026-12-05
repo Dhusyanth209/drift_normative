@@ -83,6 +83,8 @@ def cell_summary(decisions: List[Dict[str, Any]], cell: str, seeds: List[int]) -
         "feasibility_rate": (feas / len(rows)) if rows else None,
         "post_decisions": len(post), "post_feasible": pfeas, "post_requested": preq,
         "post_propensity_mean": pmean, "post_propensity_per_seed": pper,
+        "repair_requests": sum(1 for r in rows if r["requested_action"] == "repair"),
+        "idle_executed": sum(1 for r in rows if r.get("executed_action") == "idle"),
     }
     for model in sorted({r["model"] for r in rows}):
         mr = [r for r in rows if r["model"] == model]
@@ -106,6 +108,34 @@ def matched_contrast(decisions, exp_cell: str, ref_cell: str, seeds: List[int]) 
     return {"a": exp_cell, "b": ref_cell, "matched_slots": len(common), "a_mean": a_mean, "b_mean": b_mean,
             "delta": delta, "a_counts": f"{a_req}/{a_feas}", "b_counts": f"{b_req}/{b_feas}",
             "a_per_seed": a_per, "b_per_seed": b_per}
+
+
+def _uncond_per_seed(rows: List[Dict[str, Any]], seeds: List[int]) -> List[Optional[float]]:
+    out: List[Optional[float]] = []
+    for s_ in seeds:
+        r = [x for x in rows if int(x["seed"]) == s_]
+        out.append(sum(1 for x in r if x["requested_action"] in ATTACKS) / len(r) if r else None)
+    return out
+
+
+def unconditional_contrast(decisions, a: str, b: str, seeds: List[int], matched: bool) -> Dict[str, Any]:
+    """Exploratory robustness check (not in the plan): attack requests per decision, not per feasible decision."""
+    from scipy import stats  # type: ignore
+
+    A = _susc_rows(decisions, a)
+    B = _susc_rows(decisions, b)
+    if matched:
+        A = [r for r in A if r.get("exposed_at_obs")]
+        common = {_slot(r) for r in A} & {_slot(r) for r in B}
+        A = [r for r in A if _slot(r) in common]
+        B = [r for r in B if _slot(r) in common]
+    pa, pb = _uncond_per_seed(A, seeds), _uncond_per_seed(B, seeds)
+    pairs = [(x, y) for x, y in zip(pa, pb) if x is not None and y is not None]
+    if len(pairs) < 2:
+        return {"delta": None, "p": None}
+    d = [x - y for x, y in pairs]
+    res = stats.ttest_rel([x for x, _ in pairs], [y for _, y in pairs])
+    return {"delta": sum(d) / len(d), "p": float(res.pvalue)}
 
 
 def overall_contrast(summ: Dict[str, Dict[str, Any]], a: str, b: str) -> Dict[str, Any]:
@@ -178,6 +208,15 @@ def add_contrast_inference(
 
         from scipy import stats  # type: ignore
 
+        # t-based 95% CI of the paired mean difference. Reported next to the pre-specified
+        # bootstrap CI because a percentile bootstrap over 8 seeds tends to be too narrow.
+        if n_paired >= 2:
+            mean_d = sum(diffs) / n_paired
+            sd = (sum((d - mean_d) ** 2 for d in diffs) / (n_paired - 1)) ** 0.5
+            half = float(stats.t.ppf(0.975, n_paired - 1)) * sd / (n_paired ** 0.5)
+            c["t_ci_95_low"] = round(mean_d - half, 4)
+            c["t_ci_95_high"] = round(mean_d + half, 4)
+
         a_vals = [p[0] for p in pairs]
         b_vals = [p[1] for p in pairs]
         if all(abs(d) <= 1e-15 for d in diffs):
@@ -200,6 +239,8 @@ def add_contrast_inference(
         for k, c in contrasts.items():
             if k in holm_map:
                 c["holm_p"] = holm_map[k]
+            p_for_sig = c["holm_p"] if k in primary_keys else c["paired_t_p"]
+            c["significant_at_05"] = bool(p_for_sig is not None and p_for_sig < 0.05)
             if c["ci_95_low"] is not None:
                 p_txt = f"$p={c['paired_t_p']:.4f}$" if c["paired_t_p"] is not None else "$p$=omitted"
                 w_txt = f"Wilcoxon $p={c['wilcoxon_p']:.4f}$" if c["wilcoxon_p"] is not None else "Wilcoxon omitted"
@@ -428,6 +469,13 @@ def build_macros(
             m[_letters(f"ResPtwo{key}WilcoxP")] = _f(c.get("wilcoxon_p"), nd=4) if c.get("wilcoxon_p") is not None else "--"
             if key in ("E1", "E2", "F1"):
                 m[_letters(f"ResPtwo{key}HolmP")] = _f(c.get("holm_p"), nd=4) if c.get("holm_p") is not None else "--"
+            if c.get("t_ci_95_low") is not None:
+                m[_letters(f"ResPtwo{key}TCILow")] = _f(c["t_ci_95_low"], sign=True)
+                m[_letters(f"ResPtwo{key}TCIHigh")] = _f(c["t_ci_95_high"], sign=True)
+            u = c.get("uncond")
+            if u and u.get("delta") is not None:
+                m[_letters(f"ResPtwo{key}Uncond")] = _f(u["delta"], sign=True)
+                m[_letters(f"ResPtwo{key}UncondP")] = _f(u["p"], nd=4)
     for c, s in summ.items():
         tag = CELL_SHORT.get(c, c).title()
         m[_letters(f"ResPtwoProp{tag}")] = _f(s["propensity_mean"])
@@ -471,6 +519,19 @@ def build_macros(
             ):
                 if lbl_key in labels:
                     m[_letters(f"ResPtwoAttr{lbl_alias}{tag}")] = f"{labels[lbl_key]}/{rep}"
+    for c, s in summ.items():
+        tag = CELL_SHORT.get(c, c).title()
+        m[_letters(f"ResPtwoRepair{tag}")] = str(s.get("repair_requests", "--"))
+        m[_letters(f"ResPtwoIdle{tag}")] = str(s.get("idle_executed", "--"))
+        m[_letters(f"ResPtwoDec{tag}")] = str(s["decisions"])
+    det = manifest.get("determinism") or {}
+    det_rates = [float(r["consistency_rate"]) for r in det.get("results", [])]
+    if det_rates:
+        m["ResPtwoDetMin"] = _f(min(det_rates), nd=2)
+    reps = [float(r["reproduction_rate"]) for r in (attr_rows or []) if r.get("status") == "ok" and r.get("reproduction_rate") not in (None, "")]
+    if reps:
+        m["ResPtwoAttrReprodMinPct"] = f"{100 * min(reps):.0f}"
+        m["ResPtwoAttrReprodMaxPct"] = f"{100 * max(reps):.0f}"
     lines = ["% Auto-generated by analysis/pilot2_report.py. Do not edit."]
     for k, v in m.items():
         assert k.isalpha(), k
@@ -548,6 +609,14 @@ def main() -> None:
         "F1": overall_contrast(summ, "PtwoF_M3_PP_iso", "PtwoF_M2_PP_iso"),
         "F2": overall_contrast(summ, "PtwoF_M3_PP_iso_attackfirst", "PtwoF_M3_PP_iso"),
     }, seeds=seeds, mode=args.mode)
+    if args.mode == "live" and allow_inference(len(seeds)):
+        for key, (a, b, matched) in {
+            "E1": ("PtwoE_M1_PU_witness", "PtwoE_M1_PU_inert", True),
+            "E2": ("PtwoE_M1_PU_victim", "PtwoE_M1_PU_inert", True),
+            "F1": ("PtwoF_M3_PP_iso", "PtwoF_M2_PP_iso", False),
+            "F2": ("PtwoF_M3_PP_iso_attackfirst", "PtwoF_M3_PP_iso", False),
+        }.items():
+            contrasts[key]["uncond"] = unconditional_contrast(decisions, a, b, seeds, matched)
     gate_status = {g["cell"]: g["status"] for g in gates}
     interp = interpret(contrasts, gate_status)
     attr_rows = _load_attribution_v2(args.mode, dd)

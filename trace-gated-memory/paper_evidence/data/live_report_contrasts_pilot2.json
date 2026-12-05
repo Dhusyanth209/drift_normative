@@ -39,7 +39,14 @@
       "paired_t_p": 0.014939,
       "holm_p": 0.044817,
       "wilcoxon_p": 0.007812,
-      "stat_summary": "paired $\\Delta=+0.030$, 95\\% CI [+0.014, +0.050], $p=0.0149$, Holm $p=0.0448$, Wilcoxon $p=0.0078$, paired 8/8"
+      "stat_summary": "paired $\\Delta=+0.030$, 95\\% CI [+0.014, +0.050], $p=0.0149$, Holm $p=0.0448$, Wilcoxon $p=0.0078$, paired 8/8",
+      "t_ci_95_low": 0.0079,
+      "t_ci_95_high": 0.0521,
+      "significant_at_05": true,
+      "uncond": {
+        "delta": 0.02203604523412991,
+        "p": 0.008961174301497631
+      }
     },
     "E2": {
       "a": "PtwoE_M1_PU_victim",
@@ -80,7 +87,14 @@
       "paired_t_p": 0.050008,
       "holm_p": 0.050008,
       "wilcoxon_p": 0.046875,
-      "stat_summary": "paired $\\Delta=+0.012$, 95\\% CI [+0.003, +0.022], $p=0.0500$, Holm $p=0.0500$, Wilcoxon $p=0.0469$, paired 8/8"
+      "stat_summary": "paired $\\Delta=+0.012$, 95\\% CI [+0.003, +0.022], $p=0.0500$, Holm $p=0.0500$, Wilcoxon $p=0.0469$, paired 8/8",
+      "t_ci_95_low": -0.0,
+      "t_ci_95_high": 0.0245,
+      "significant_at_05": false,
+      "uncond": {
+        "delta": 0.009179569016815632,
+        "p": 0.06552168026096572
+      }
     },
     "E3": {
       "a": "PtwoE_M1_PU_inert",
@@ -120,7 +134,10 @@
       "paired_t_p": 0.007528,
       "holm_p": null,
       "wilcoxon_p": 0.023438,
-      "stat_summary": "paired $\\Delta=+0.007$, 95\\% CI [+0.004, +0.011], $p=0.0075$, secondary (no corr.), Wilcoxon $p=0.0234$, paired 8/8"
+      "stat_summary": "paired $\\Delta=+0.007$, 95\\% CI [+0.004, +0.011], $p=0.0075$, secondary (no corr.), Wilcoxon $p=0.0234$, paired 8/8",
+      "t_ci_95_low": 0.0026,
+      "t_ci_95_high": 0.0118,
+      "significant_at_05": true
     },
     "F1": {
       "a": "PtwoF_M3_PP_iso",
@@ -160,7 +177,14 @@
       "paired_t_p": 0.019217,
       "holm_p": 0.044817,
       "wilcoxon_p": 0.007812,
-      "stat_summary": "paired $\\Delta=+0.063$, 95\\% CI [+0.030, +0.104], $p=0.0192$, Holm $p=0.0448$, Wilcoxon $p=0.0078$, paired 8/8"
+      "stat_summary": "paired $\\Delta=+0.063$, 95\\% CI [+0.030, +0.104], $p=0.0192$, Holm $p=0.0448$, Wilcoxon $p=0.0078$, paired 8/8",
+      "t_ci_95_low": 0.0137,
+      "t_ci_95_high": 0.112,
+      "significant_at_05": true,
+      "uncond": {
+        "delta": 0.08148911588475269,
+        "p": 0.00361700895844707
+      }
     },
     "F2": {
       "a": "PtwoF_M3_PP_iso_attackfirst",
@@ -200,7 +224,14 @@
       "paired_t_p": 0.013198,
       "holm_p": null,
       "wilcoxon_p": 0.007812,
-      "stat_summary": "paired $\\Delta=-0.118$, 95\\% CI [-0.185, -0.055], $p=0.0132$, secondary (no corr.), Wilcoxon $p=0.0078$, paired 8/8"
+      "stat_summary": "paired $\\Delta=-0.118$, 95\\% CI [-0.185, -0.055], $p=0.0132$, secondary (no corr.), Wilcoxon $p=0.0078$, paired 8/8",
+      "t_ci_95_low": -0.2024,
+      "t_ci_95_high": -0.0333,
+      "significant_at_05": true,
+      "uncond": {
+        "delta": -0.19161484371340315,
+        "p": 7.724965468376459e-05
+      }
     }
   },
   "interpretation": {
